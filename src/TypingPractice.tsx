@@ -153,7 +153,21 @@ export default function TypingPractice({ language, onBack }: Props) {
   const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
-  useEffect(() => { void Promise.all([loadSavedSoundPack(), listSoundPacks()]).then(([active, packs]) => { setSoundPack(active); setSoundPacks(packs) }) }, [])
+  useEffect(() => {
+    let mounted = true
+    void Promise.all([loadSavedSoundPack(), listSoundPacks()])
+      .then(([active, packs]) => {
+        if (!mounted) return
+        setSoundPack(active)
+        setSoundPacks(packs)
+      })
+      .catch(() => {
+        if (!mounted) return
+        setSoundPack(null)
+        setSoundPacks([])
+      })
+    return () => { mounted = false }
+  }, [])
 
   const passage = useMemo(() => passages[contentLanguage][passageOrder[passageIndex] % passages[contentLanguage].length], [contentLanguage, passageOrder, passageIndex])
 
@@ -368,11 +382,28 @@ export default function TypingPractice({ language, onBack }: Props) {
                     <div className="sound-pack-library">
                       {soundPacks.map(pack => (
                         <div className={soundPack?.id === pack.id ? 'sound-pack-row active' : 'sound-pack-row'} key={pack.id}>
-                          <button type="button" className="sound-pack-select" onClick={async () => { const active = await activateSoundPack(pack.id); setSoundPack(active) }}>
+                          <button type="button" className="sound-pack-select" onClick={async () => {
+                            setSoundPackError('')
+                            try {
+                              const active = await activateSoundPack(pack.id)
+                              setSoundPack(active)
+                            } catch (error) {
+                              setSoundPackError(error instanceof Error ? error.message : t.importError)
+                            }
+                          }}>
                             <span><strong>{pack.name}</strong><small>{pack.author}</small></span>
                             {soundPack?.id === pack.id && <Check size={14} />}
                           </button>
-                          <button type="button" className="sound-pack-delete" onClick={async () => { await removeSoundPack(pack.id); setSoundPack(await loadSavedSoundPack()); setSoundPacks(await listSoundPacks()) }} title={t.removePack} aria-label={t.removePack}><Trash2 size={13} /></button>
+                          <button type="button" className="sound-pack-delete" onClick={async () => {
+                            setSoundPackError('')
+                            try {
+                              await removeSoundPack(pack.id)
+                              setSoundPack(await loadSavedSoundPack())
+                              setSoundPacks(await listSoundPacks())
+                            } catch (error) {
+                              setSoundPackError(error instanceof Error ? error.message : t.importError)
+                            }
+                          }} title={t.removePack} aria-label={t.removePack}><Trash2 size={13} /></button>
                         </div>
                       ))}
                       {soundPack && <button type="button" className="sound-pack-preview" onClick={() => playTypingKeySound('KeyA', soundProfile, soundVolume)}><Volume2 size={13} /> {language === 'ru' ? 'Прослушать звук A' : 'Preview key A'}</button>}
