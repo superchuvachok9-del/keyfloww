@@ -74,6 +74,7 @@ function saveSession(record: SessionRecord) {
     const parsed: unknown = raw ? JSON.parse(raw) : []
     const previous = Array.isArray(parsed) ? parsed : []
     window.localStorage.setItem('keyflow-sessions', JSON.stringify([record, ...previous].slice(0, 100)))
+    window.dispatchEvent(new Event('keyflow-session-saved'))
   } catch {
     // Storage can be disabled or full; never interrupt the completed session.
   }
@@ -105,7 +106,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const speed = finalElapsed > 0 ? Math.round((correctCount / 5) / (finalElapsed / 60)) : 0
   const progress = Math.min(100, (typed.length / passage.length) * 100)
   const timeValue = mode === 'timed'
-    ? `${Math.max(0, duration - Math.ceil(elapsed))}`
+    ? `${Math.max(0, duration - Math.floor(elapsed))}`
     : formatTime(elapsed)
 
   const finishSession = () => {
