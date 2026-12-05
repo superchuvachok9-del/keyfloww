@@ -92,6 +92,14 @@ function readSessions(): SessionRecord[] {
   }
 }
 
+function readOnboardingDismissed() {
+  try {
+    return window.localStorage.getItem('keyflow-onboarding-dismissed') === 'true'
+  } catch {
+    return false
+  }
+}
+
 function sameDay(a: Date, b: Date) {
   return Number.isFinite(a.getTime()) && Number.isFinite(b.getTime()) &&
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -102,6 +110,7 @@ export default function App() {
   const t = content[language]
   const activeTitle = t[section]
   const [profileOpen, setProfileOpen] = useState(false)
+  const [onboardingDismissed, setOnboardingDismissed] = useState(readOnboardingDismissed)
 
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
   const [chartMetric, setChartMetric] = useState<'speed' | 'accuracy'>('speed')
@@ -338,6 +347,29 @@ export default function App() {
               <div className="welcome-decoration"><div className="deco-ring ring-one" /><div className="deco-ring ring-two" /><div className="deco-core"><Keyboard size={31} /></div><span className="deco-spark spark-one">✳</span><span className="deco-spark spark-two">✦</span></div>
             </div>
 
+            {sessions.length === 0 && !onboardingDismissed && (
+              <section className="onboarding-card" aria-labelledby="onboarding-title">
+                <div className="onboarding-mark"><Sparkles size={18} /></div>
+                <div className="onboarding-copy">
+                  <span className="section-kicker">{language === 'ru' ? 'БЫСТРЫЙ СТАРТ' : 'QUICK START'}</span>
+                  <h2 id="onboarding-title">{language === 'ru' ? 'Начни с первой тренировки' : 'Start with your first session'}</h2>
+                  <p>{language === 'ru' ? 'Выбери язык, напечатай небольшой текст и посмотри на свою скорость и точность.' : 'Choose a language, type a short passage, and see your speed and accuracy.'}</p>
+                  <div className="onboarding-steps">
+                    <span><i>01</i>{language === 'ru' ? 'Выбери RU или EN' : 'Choose RU or EN'}</span>
+                    <span><i>02</i>{language === 'ru' ? 'Начни печатать' : 'Start typing'}</span>
+                    <span><i>03</i>{language === 'ru' ? 'Изучи результат' : 'Review your result'}</span>
+                  </div>
+                </div>
+                <div className="onboarding-actions">
+                  <button className="primary-button" onClick={() => { setOnboardingDismissed(true); try { window.localStorage.setItem('keyflow-onboarding-dismissed', 'true') } catch {} setSection('practice') }}>
+                    <Play size={15} fill="currentColor" /> {language === 'ru' ? 'Начать' : 'Get started'} <ArrowRight size={15} />
+                  </button>
+                  <button className="onboarding-dismiss" onClick={() => { setOnboardingDismissed(true); try { window.localStorage.setItem('keyflow-onboarding-dismissed', 'true') } catch {} }}>
+                    {language === 'ru' ? 'Скрыть' : 'Dismiss'}
+                  </button>
+                </div>
+              </section>
+            )}
             <section className="hero-card">
               <div className="hero-copy">
                 <div className="hero-kicker"><Zap size={14} fill="currentColor" /> QUICK SESSION</div>
