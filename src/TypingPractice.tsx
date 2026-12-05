@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X } from 'lucide-react'
 import { useAppStore, type Language, type SoundProfile } from './store'
 import { playCompletionSound, playKeySound } from './features/audio/audio'
 
@@ -71,6 +71,7 @@ const labels = {
     hintPassage: 'Время начнёт считаться с первого символа. Закончи текст или нажми «Завершить».',
     finishButton: 'Завершить', elapsed: 'Затрачено', characters: 'СИМВОЛЫ',
     empty: 'Результат появится здесь после тренировки.',
+    sound: 'Звук клавиатуры', stop: 'Остановить', stopped: 'Тренировка остановлена', stoppedHint: 'Попытка остановлена и не попадёт в статистику.',
   },
   en: {
     eyebrow: 'TYPING SESSION', title: 'Find your flow.',
@@ -85,6 +86,7 @@ const labels = {
     hintPassage: 'The clock starts with your first character. Finish the text or press “Finish”.',
     finishButton: 'Finish', elapsed: 'Elapsed', characters: 'CHARACTERS',
     empty: 'Your result will appear here after your session.',
+    sound: 'Keyboard sound', stop: 'Stop session', stopped: 'Session stopped', stoppedHint: 'This attempt was stopped and will not be added to your stats.',
   },
 }
 
@@ -135,6 +137,8 @@ export default function TypingPractice({ language, onBack }: Props) {
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [stopped, setStopped] = useState(false)
+  const [soundSettingsOpen, setSoundSettingsOpen] = useState(false)
   const [passageOrder, setPassageOrder] = useState(() => shufflePassages(passages[practiceLanguage].length))
   const [passageIndex, setPassageIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
@@ -157,6 +161,13 @@ export default function TypingPractice({ language, onBack }: Props) {
   const timeValue = mode === 'timed'
     ? `${Math.max(0, duration - Math.floor(elapsed))}`
     : formatTime(elapsed)
+
+  const stopSession = () => {
+    if (!running) return
+    setRunning(false)
+    setStopped(true)
+    inputRef.current?.blur()
+  }
 
   const finishSession = () => {
     if (completed || !startedAtRef.current) return
@@ -206,7 +217,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   }, [])
 
   const changeContentLanguage = (nextLanguage: Language) => {
-    if (running || completed) return
+    if (running || completed || stopped) return
     setPracticeLanguage(nextLanguage)
     setPassageOrder(shufflePassages(passages[nextLanguage].length))
     setPassageIndex(0)
@@ -236,6 +247,7 @@ export default function TypingPractice({ language, onBack }: Props) {
     startedAtRef.current = null
     setRunning(false)
     setCompleted(false)
+    setStopped(false)
     savedRef.current = false
     window.requestAnimationFrame(() => inputRef.current?.focus())
   }
@@ -252,7 +264,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   }
 
   const handleChange = (value: string) => {
-    if (completed) return
+    if (completed || stopped) return
     const next = value.slice(0, passage.length)
     let common = 0
     while (common < typed.length && common < next.length && typed[common] === next[common]) common++
@@ -291,40 +303,52 @@ export default function TypingPractice({ language, onBack }: Props) {
         <div className="session-options">
           <div className="practice-preferences">
             <label className="preference-select">
-              <span>{language === 'ru' ? 'ТЕКСТ' : 'PASSAGE'}</span>
-              <select value={practiceLanguage} disabled={running || completed} onChange={(event) => changeContentLanguage(event.target.value as Language)}>
+              <span>{language === 'ru' ? 'ЯЗЫК ТЕКСТА' : 'TEXT LANGUAGE'}</span>
+              <select value={practiceLanguage} disabled={running || completed || stopped} onChange={(event) => changeContentLanguage(event.target.value as Language)}>
                 <option value="ru">Русский</option>
                 <option value="en">English</option>
               </select>
             </label>
-            <label className="sound-toggle">
-              <input type="checkbox" checked={soundEnabled} onChange={(event) => setSoundEnabled(event.target.checked)} />
-              <span>{language === 'ru' ? 'Звуки' : 'Sounds'}</span>
-            </label>
-            <select className="sound-profile" value={soundProfile} disabled={!soundEnabled} onChange={(event) => setSoundProfile(event.target.value as SoundProfile)} aria-label={language === 'ru' ? 'Профиль звука' : 'Sound profile'}>
-              <option value="soft">{language === 'ru' ? 'Мягкий' : 'Soft'}</option>
-              <option value="mechanical">{language === 'ru' ? 'Механический' : 'Mechanical'}</option>
-              <option value="deep">{language === 'ru' ? 'Глубокий' : 'Deep'}</option>
-            </select>
-            <label className="volume-control" title={language === 'ru' ? 'Громкость' : 'Volume'}>
-              <span>{language === 'ru' ? 'ГРОМКОСТЬ' : 'VOLUME'}</span>
-              <input type="range" min="0" max="1" step="0.05" value={soundVolume} onChange={(event) => setSoundVolume(Number(event.target.value))} disabled={!soundEnabled} />
-            </label>
+            <div className="sound-settings-wrap">
+              <button className={soundSettingsOpen ? 'sound-settings-button active' : 'sound-settings-button'} onClick={() => setSoundSettingsOpen((open) => !open)} aria-expanded={soundSettingsOpen}>
+                <Volume2 size={15} /> {t.sound} <span className={soundEnabled ? 'sound-state on' : 'sound-state'}>{soundEnabled ? 'ON' : 'OFF'}</span>
+              </button>
+              {soundSettingsOpen && <div className="sound-settings-popover">
+                <div className="sound-popover-heading"><strong>{t.sound}</strong><button onClick={() => setSoundSettingsOpen(false)} aria-label="Close"><X size={14} /></button></div>
+                <label className="sound-toggle">
+                  <input type="checkbox" checked={soundEnabled} onChange={(event) => setSoundEnabled(event.target.checked)} />
+                  <span>{language === 'ru' ? 'Включить звуки клавиш' : 'Enable key sounds'}</span>
+                </label>
+                <label className="sound-field">
+                  <span>{language === 'ru' ? 'ПРОФИЛЬ' : 'PROFILE'}</span>
+                  <select value={soundProfile} disabled={!soundEnabled} onChange={(event) => setSoundProfile(event.target.value as SoundProfile)}>
+                    <option value="soft">{language === 'ru' ? 'Мягкий' : 'Soft'}</option>
+                    <option value="mechanical">{language === 'ru' ? 'Механический' : 'Mechanical'}</option>
+                    <option value="deep">{language === 'ru' ? 'Глубокий' : 'Deep'}</option>
+                  </select>
+                </label>
+                <label className="sound-field">
+                  <span>{language === 'ru' ? 'ГРОМКОСТЬ' : 'VOLUME'}</span>
+                  <input type="range" min="0" max="1" step="0.05" value={soundVolume} onChange={(event) => setSoundVolume(Number(event.target.value))} disabled={!soundEnabled} />
+                </label>
+              </div>}
+            </div>
           </div>
           <div className="mode-control" aria-label={language === 'ru' ? 'Режим тренировки' : 'Session mode'}>
-            <button className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed} onClick={() => changeMode('timed')}>{t.timed}</button>
+            <button className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('timed')}>{t.timed}</button>
             <button className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed} onClick={() => changeMode('passage')}>{t.passageMode}</button>
           </div>
           {mode === 'timed' && <div className="duration-control">
             <span>{t.chooseTime}</span>
             {([15, 30, 60] as Duration[]).map((value) => (
-              <button key={value} className={duration === value ? 'duration-option selected' : 'duration-option'} disabled={running || completed} onClick={() => changeDuration(value)}>
+              <button key={value} className={duration === value ? 'duration-option selected' : 'duration-option'} disabled={running || completed || stopped} onClick={() => changeDuration(value)}>
                 {value}{t.seconds}
               </button>
             ))}
           </div>}
         </div>
         <div className="practice-actions">
+          {running && <button className="stop-button" onClick={stopSession}><X size={14} /> {t.stop}</button>}
           {mode === 'passage' && running && <button className="finish-button" onClick={finishSession}><Flag size={14} /> {t.finishButton}</button>}
           <button className="reset-button" onClick={() => reset(true)}><RotateCcw size={14} /> {t.reset}</button>
         </div>
@@ -339,7 +363,7 @@ export default function TypingPractice({ language, onBack }: Props) {
 
       <motion.section className={`typing-panel ${completed ? 'is-completed' : '' } ${running ? 'is-running' : ''}`} onClick={() => inputRef.current?.focus()} layout transition={{ layout: { duration: 0.28, ease: 'easeOut' } }}>
         <div className="typing-panel-top">
-          <span>{running ? (language === 'ru' ? 'ИДЁТ ТРЕНИРОВКА' : 'SESSION IN PROGRESS') : completed ? t.finish.toUpperCase() : (language === 'ru' ? 'ГОТОВ К СТАРТУ' : 'READY WHEN YOU ARE')}</span>
+          <span>{running ? (language === 'ru' ? 'ИДЁТ ТРЕНИРОВКА' : 'SESSION IN PROGRESS') : stopped ? t.stopped.toUpperCase() : completed ? t.finish.toUpperCase() : (language === 'ru' ? 'ГОТОВ К СТАРТУ' : 'READY WHEN YOU ARE')}</span>
           <span>{typed.length} / {passage.length} {t.characters.toLowerCase()}</span>
         </div>
         <div className="typing-progress"><motion.span animate={{ width: `${progress}%` }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} /></div>
@@ -370,14 +394,14 @@ export default function TypingPractice({ language, onBack }: Props) {
           onKeyDown={(event) => {
             if (event.key === 'Enter' && completed) reset(true)
           }}
-          disabled={completed}
+          disabled={completed || stopped}
           maxLength={passage.length}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
           aria-label={t.placeholder}
         />
-        {!running && !completed && <button className="typing-start-overlay" onClick={(event) => { event.stopPropagation(); inputRef.current?.focus() }}>{t.start}</button>}
+        {!running && !completed && !stopped && <button className="typing-start-overlay" onClick={(event) => { event.stopPropagation(); inputRef.current?.focus() }}>{t.start}</button>}
         <div className="typing-panel-footer">
           <span><i className="legend-dot good" /> {t.correct}</span>
           <span><i className="legend-dot bad" /> {t.wrong}</span>
@@ -385,7 +409,12 @@ export default function TypingPractice({ language, onBack }: Props) {
         </div>
       </motion.section>
 
-      {completed ? (
+      {stopped ? (
+        <motion.section className="stopped-card" initial={{ opacity:  0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+          <div><strong>{t.stopped}</strong><p>{t.stoppedHint}</p></div>
+          <button className="reset-button" onClick={() => reset(false)}><RotateCcw size={14} /> {t.reset}</button>
+        </motion.section>
+      ) : completed ? (
         <motion.section className="result-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <div className="result-icon"><Trophy size={22} /></div>
           <div className="result-copy"><span>{t.result}</span><h2>{t.completed}</h2><p>{totalTyped} {language === 'ru' ? 'нажатий' : 'keystrokes'} · {t.elapsed}: {formatTime(finalElapsed)}</p></div>
