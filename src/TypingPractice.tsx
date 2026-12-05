@@ -10,14 +10,49 @@ type Mode = 'timed' | 'passage'
 
 const passages: Record<Language, string[]> = {
   ru: [
-    'Хорошая скорость печати начинается не с быстрых пальцев, а с точных движений. Сохраняй спокойный ритм, смотри на текст и позволяй рукам запоминать расположение клавиш. Каждый день небольшая практика делает набор текста увереннее и свободнее.',
-    'Не пытайся обогнать собственный темп. Сначала найди удобный ритм и старайся не смотреть на клавиатуру. Ошибки — часть обучения: замечай их, исправляй и продолжай. Постепенно движения станут привычными, а мысли будут превращаться в слова почти без усилий.',
-    'Сосредоточься на следующем символе, а не на всём предложении сразу. Ровный темп помогает сохранять точность и не уставать. Когда пальцы запомнят основные сочетания, скорость начнёт расти естественно. Главное — заниматься регулярно и получать удовольствие от процесса.',
+    'На краю старого города стояла мастерская часовщика. Каждое утро он открывал деревянные ставни, протирал стекло витрины и заводил часы, которые давно перестали показывать точное время. Он говорил, что даже остановившийся механизм хранит память о движении.',
+    'Утро началось с тихого дождя. Капли скользили по листьям, собирались на перилах и падали в маленькие лужи. Улица постепенно просыпалась: открывалась булочная, проезжал первый автобус, а из окна второго этажа доносилась негромкая музыка.',
+    'Путешественник долго шёл вдоль реки, пока тропа не вывела его к деревянному мосту. За мостом начинался лес, полный незнакомых звуков. Он остановился, прислушался и понял, что спешить сегодня совершенно некуда.',
+    'В библиотеке пахло бумагой, деревом и немного пылью. Между высокими стеллажами стояли удобные кресла, а на широком подоконнике лежала раскрытая книга. Солнечный луч медленно двигался по странице, словно тоже пытался прочитать историю.',
+    'Маленькая мастерская занимала комнату под самой крышей. На столе лежали инструменты, цветные нити и несколько незаконченных моделей. Хозяин любил создавать вещи, которым находилось применение в самых неожиданных местах.',
+    'Когда поезд вышел из тоннеля, за окном показались широкие поля. Небо было чистым, вдали виднелись холмы, а вдоль железной дороги тянулись ряды молодых деревьев. Пассажиры ненадолго отложили телефоны и посмотрели на пейзаж.',
+    'В старом саду росла яблоня с широкой кроной. Летом под ней прятались от жары, осенью собирали плоды, а зимой дети рассматривали узоры на ветках. Дерево менялось вместе с годом, но оставалось привычным центром двора.',
+    'Архивариус нашёл на верхней полке тонкую тетрадь без названия. На страницах были аккуратные рисунки мостов, башен и улиц, которых уже не существовало. Он понял, что держит в руках не просто записи, а карту исчезнувшего города.',
+    'Море было спокойным, и небольшая лодка легко скользила по воде. Рыбак проверил сеть, поправил верёвку и посмотрел на горизонт. День обещал быть длинным, но он не торопился: в этом и заключалась привычная радость его работы.',
+    'В научной лаборатории царила сосредоточенная тишина. На экране медленно появлялись линии графика, а исследователь записывал результаты наблюдений. Маленькое открытие редко происходит внезапно. Чаще оно рождается из множества внимательных попыток.',
+    'На городской площади установили новые фонари. Вечером их мягкий свет отражался в мокрой брусчатке, а возле фонтана собирались прохожие. Кто-то возвращался домой, кто-то назначал встречу, а кто-то просто наслаждался прохладным воздухом.',
+    'Высоко в горах тропа становилась всё уже. Путники делали короткие остановки, пили воду и проверяли карту. За каждым поворотом открывался новый вид: каменные склоны, дальние вершины и облака, плывущие почти на уровне глаз.',
+    'В комнате стоял старый радиоприёмник. По вечерам дедушка настраивал его на волну с классической музыкой. Иногда сигнал пропадал, иногда появлялся шум, но мелодия всё равно наполняла дом особенным уютом.',
+    'Садовница посадила семена в небольшие глиняные горшки. Она подписала каждый, проверила влажность земли и поставила горшки ближе к окну. Через несколько дней показались первые ростки, и обычное утро стало немного радостнее.',
+    'В мастерской художника стоял большой холст. На нём пока были только несколько линий и пятен краски. Художник не пытался закончить работу за один вечер. Он знал, что хорошая картина складывается постепенно, слой за слоем.',
+    'Ночной город выглядел совсем иначе, чем днём. В окнах домов горел тёплый свет, редкие машины проезжали по пустым улицам, а витрины отражали фонари. Даже знакомые места казались частью новой истории.',
+    'Мальчик собрал небольшой телескоп из готовых деталей. Сначала он долго настраивал резкость, затем увидел лунные кратеры и позвал родителей. В тот вечер обычный балкон превратился для семьи в маленькую обсерваторию.',
+    'Ветер принёс запах свежего хлеба из соседней пекарни. У дверей уже стояли люди с бумажными пакетами, а пекарь доставал из печи новую партию булочек. Казалось, весь квартал просыпался благодаря этому простому утреннему ритуалу.',
+    'На берегу озера лежали гладкие камни. Вода тихо касалась песка, а над камышами кружили стрекозы. Путник сел на скамью и несколько минут просто наблюдал за отражением облаков, не пытаясь никуда спешить.',
+    'Инженер проверил чертёж ещё раз и заметил небольшую неточность. Он исправил линию, пересчитал размеры и только после этого передал документ команде. Внимание к деталям часто экономит гораздо больше времени, чем поспешность.'
   ],
   en: [
-    'Great typing does not begin with fast fingers. It starts with calm and accurate movement. Find a steady rhythm, keep your eyes on the text, and let your hands learn where each key lives. A little practice every day makes writing feel easier and more natural.',
-    'Do not rush to beat your own speed. Find a comfortable pace and try not to look at the keyboard. Mistakes are part of learning: notice them, correct them, and keep moving. With time your fingers will remember the patterns and words will flow with less effort.',
-    'Focus on the next character instead of the whole paragraph. A steady rhythm helps you stay accurate and avoid fatigue. Once your fingers remember the common patterns, speed will grow naturally. The key is to practice regularly and enjoy the process.',
+    'At the edge of the old town stood a little clockmaker\'s shop. Each morning he opened the wooden shutters, cleaned the window, and wound the clocks that no longer kept perfect time. He believed that even a silent mechanism remembered movement.',
+    'The morning began with a gentle rain. Drops slid from the leaves, gathered on the railings, and fell into shallow puddles. The street slowly woke up: the bakery opened, the first bus passed, and quiet music drifted from an upstairs window.',
+    'A traveler followed the river until the path led to a wooden bridge. Beyond it waited a forest filled with unfamiliar sounds. He stopped, listened carefully, and realized that there was no reason to hurry today.',
+    'The library smelled of paper, polished wood, and a little dust. Comfortable chairs stood between tall shelves, while an open book rested on the wide windowsill. A beam of sunlight moved across the page as if it were reading too.',
+    'A small workshop occupied a room beneath the roof. Tools, colored threads, and unfinished models covered the table. Its owner enjoyed making useful objects, especially those that found a purpose in unexpected places.',
+    'When the train left the tunnel, wide fields appeared beyond the window. The sky was clear, hills stood in the distance, and young trees followed the railway. Passengers put away their phones for a moment and watched the landscape.',
+    'An old apple tree grew in the garden, spreading its branches over the yard. People rested beneath it in summer, gathered fruit in autumn, and admired the frost on its branches in winter. The tree changed with the seasons but remained familiar.',
+    'The archivist found a thin notebook on the highest shelf. Its pages held careful drawings of bridges, towers, and streets that no longer existed. He understood that he had discovered more than a collection of notes.',
+    'The sea was calm, and a small boat moved easily across the water. The fisherman checked his net, adjusted a rope, and looked toward the horizon. The day promised to be long, but he had learned not to rush.',
+    'The research laboratory was quiet and focused. Lines slowly appeared on the screen while the scientist recorded each observation. A small discovery rarely happens all at once. More often, it grows from many patient attempts.',
+    'New lamps had been installed in the town square. In the evening their gentle light reflected on the wet stones, and people gathered near the fountain. Some were going home, some were meeting friends, and others simply enjoyed the cool air.',
+    'High in the mountains, the path became narrow. The hikers stopped for water and checked their map. Every turn revealed another view: rocky slopes, distant peaks, and clouds drifting almost at eye level.',
+    'An old radio stood in the living room. In the evenings, grandfather tuned it to a station playing classical music. Sometimes the signal faded, sometimes a little noise appeared, but the melody still filled the house with warmth.',
+    'The gardener placed seeds in small clay pots. She labeled each one, checked the soil, and moved the pots closer to the window. A few days later, the first green shoots appeared and made an ordinary morning feel special.',
+    'A large canvas stood in the artist\'s studio. It held only a few lines and patches of color. The artist did not expect to finish the work in one evening. A good painting, he knew, was built slowly, layer by layer.',
+    'The city looked different at night. Warm lights glowed in apartment windows, a few cars crossed empty streets, and shop windows reflected the lamps. Familiar places seemed to belong to a brand new story.',
+    'A boy assembled a small telescope from a kit. He spent a long time adjusting the focus, then spotted the craters of the Moon and called his parents. That evening, an ordinary balcony became a tiny observatory.',
+    'The wind carried the smell of fresh bread from the bakery nearby. People were already waiting by the door with paper bags while the baker brought out another tray. The whole neighborhood seemed to wake up with that simple morning ritual.',
+    'Smooth stones rested along the lake shore. Water touched the sand, and dragonflies circled above the reeds. The traveler sat on a bench and watched clouds move across the reflection, without trying to hurry anywhere.',
+    'The engineer checked the drawing once more and noticed a small mistake. She corrected the line, checked the measurements, and only then sent the document to the team. Attention to detail often saves more time than rushing.',
+    'A quiet village stood between a forest and a wide meadow. Every house had a garden, every path had a name, and neighbors greeted one another on their way to the market. Visitors often remembered the village for its calm rhythm.'
   ],
 }
 
@@ -26,7 +61,7 @@ const labels = {
     eyebrow: 'ТРЕНИРОВКА ПЕЧАТИ', title: 'Поймай свой ритм.',
     subtitle: 'Выбери формат тренировки и печатай в комфортном темпе.',
     time: 'ВРЕМЯ', accuracy: 'ТОЧНОСТЬ', speed: 'СКОРОСТЬ', errors: 'ОШИБКИ',
-    placeholder: 'Начни печатать здесь…', start: 'Кликни сюда и начни печатать',
+    placeholder: 'Начни печатать здесь...', start: 'Кликни сюда и начни печатать',
     reset: 'Заново', completed: 'Отличная работа!', result: 'Результат тренировки',
     finish: 'Текст пройден', retry: 'Следующий текст', back: 'К обзору',
     correct: 'верно', wrong: 'ошибки', chooseTime: 'ДЛИТЕЛЬНОСТЬ',
@@ -40,7 +75,7 @@ const labels = {
     eyebrow: 'TYPING SESSION', title: 'Find your flow.',
     subtitle: 'Choose a session type and type at your own pace.',
     time: 'TIME', accuracy: 'ACCURACY', speed: 'SPEED', errors: 'ERRORS',
-    placeholder: 'Start typing here…', start: 'Click here and start typing',
+    placeholder: 'Start typing here...', start: 'Click here and start typing',
     reset: 'Reset', completed: 'Nicely done!', result: 'Session results',
     finish: 'Passage completed', retry: 'Next passage', back: 'Back to overview',
     correct: 'correct', wrong: 'mistakes', chooseTime: 'DURATION',
@@ -87,7 +122,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
   const [completed, setCompleted] = useState(false)
-  const [passageIndex, setPassageIndex] = useState(0)
+  const [passageIndex, setPassageIndex] = useState(() => Math.floor(Math.random() * passages.ru.length))
   const [elapsed, setElapsed] = useState(0)
   const [finishElapsed, setFinishElapsed] = useState<number | null>(null)
   const [errors, setErrors] = useState(0)
@@ -155,7 +190,11 @@ export default function TypingPractice({ language, onBack }: Props) {
   }, [])
 
   const reset = (nextPassage = false) => {
-    if (nextPassage) setPassageIndex((value) => value + 1)
+    if (nextPassage) setPassageIndex((value) => {
+      const length = passages[language].length
+      if ((value + 1) % length === 0) return Math.floor(Math.random() * length)
+      return value + 1
+    })
     setTyped('')
     setElapsed(0)
     setFinishElapsed(null)
