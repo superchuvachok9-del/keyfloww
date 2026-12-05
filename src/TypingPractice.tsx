@@ -98,7 +98,7 @@ export default function TypingPractice({ language, onBack }: Props) {
         characters: typed.length,
       }
       try {
-        const previous = JSON.parse(localStorage.getItem('keyflow-sessions') || '[]') as typeof record[]
+        const previous = JSON.parse(localStorage.getItem('keyflow-sessions') || '[]') as Array<typeof record>
         localStorage.setItem('keyflow-sessions', JSON.stringify([record, ...previous].slice(0, 100)))
       } catch {
         localStorage.setItem('keyflow-sessions', JSON.stringify([record]))
