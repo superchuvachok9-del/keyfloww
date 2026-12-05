@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag } from 'lucide-react'
-import type { Language } from './store'
+import { useAppStore, type Language, type SoundProfile } from './store'
+import { playCompletionSound, playKeySound } from './features/audio/audio'
 
 type Props = { language: Language; onBack: () => void }
 type Duration = 15 | 30 | 60
@@ -127,12 +128,14 @@ function saveSession(record: SessionRecord) {
 
 export default function TypingPractice({ language, onBack }: Props) {
   const t = labels[language]
+  const { practiceLanguage, setPracticeLanguage, soundEnabled, setSoundEnabled, soundProfile, setSoundProfile, soundVolume, setSoundVolume } = useAppStore()
+  const contentLanguage = practiceLanguage
   const [mode, setMode] = useState<Mode>('timed')
   const [duration, setDuration] = useState<Duration>(30)
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
   const [completed, setCompleted] = useState(false)
-  const [passageOrder, setPassageOrder] = useState(() => shufflePassages(passages.ru.length))
+  const [passageOrder, setPassageOrder] = useState(() => shufflePassages(passages[practiceLanguage].length))
   const [passageIndex, setPassageIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [finishElapsed, setFinishElapsed] = useState<number | null>(null)
@@ -141,7 +144,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
-  const passage = useMemo(() => passages[language][passageOrder[passageIndex]], [language, passageOrder, passageIndex])
+  const passage = useMemo(() => passages[contentLanguage][passageOrder[passageIndex] % passages[contentLanguage].length], [contentLanguage, passageOrder, passageIndex])
 
   const correctCount = useMemo(
     () => [...typed].reduce((count, char, index) => count + (char === passage[index] ? 1 : 0), 0),
@@ -162,6 +165,7 @@ export default function TypingPractice({ language, onBack }: Props) {
     setElapsed(mode === 'timed' ? Math.min(duration, seconds) : seconds)
     setRunning(false)
     setCompleted(true)
+    if (soundEnabled) playCompletionSound(soundVolume)
   }
 
   useEffect(() => {
@@ -174,6 +178,7 @@ export default function TypingPractice({ language, onBack }: Props) {
         setFinishElapsed(duration)
         setRunning(false)
         setCompleted(true)
+        if (soundEnabled) playCompletionSound(soundVolume)
       } else {
         setElapsed(seconds)
       }
@@ -200,10 +205,24 @@ export default function TypingPractice({ language, onBack }: Props) {
     inputRef.current?.focus()
   }, [])
 
+  const changeContentLanguage = (nextLanguage: Language) => {
+    if (running || completed) return
+    setPracticeLanguage(nextLanguage)
+    setPassageOrder(shufflePassages(passages[nextLanguage].length))
+    setPassageIndex(0)
+    setTyped('')
+    setElapsed(0)
+    setFinishElapsed(null)
+    setErrors(0)
+    setTotalTyped(0)
+    startedAtRef.current = null
+    savedRef.current = false
+  }
+
   const reset = (nextPassage = false) => {
     if (nextPassage) {
       if (passageIndex + 1 >= passageOrder.length) {
-        setPassageOrder(shufflePassages(passages[language].length, passageOrder[passageIndex]))
+        setPassageOrder(shufflePassages(passages[contentLanguage].length, passageOrder[passageIndex]))
         setPassageIndex(0)
       } else {
         setPassageIndex((value) => value + 1)
@@ -239,6 +258,7 @@ export default function TypingPractice({ language, onBack }: Props) {
     while (common < typed.length && common < next.length && typed[common] === next[common]) common++
     const added = next.slice(common)
     if (added.length) {
+      if (soundEnabled) playKeySound(soundProfile, soundVolume)
       setTotalTyped((count) => count + added.length)
       setErrors((count) => count + [...added].filter((char, index) => char !== passage[common + index]).length)
     }
@@ -269,6 +289,28 @@ export default function TypingPractice({ language, onBack }: Props) {
 
       <div className="practice-controls">
         <div className="session-options">
+          <div className="practice-preferences">
+            <label className="preference-select">
+              <span>{language === 'ru' ? 'ТЕКСТ' : 'PASSAGE'}</span>
+              <select value={practiceLanguage} disabled={running || completed} onChange={(event) => changeContentLanguage(event.target.value as Language)}>
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label className="sound-toggle">
+              <input type="checkbox" checked={soundEnabled} onChange={(event) => setSoundEnabled(event.target.checked)} />
+              <span>{language === 'ru' ? 'Звуки' : 'Sounds'}</span>
+            </label>
+            <select className="sound-profile" value={soundProfile} disabled={!soundEnabled} onChange={(event) => setSoundProfile(event.target.value as SoundProfile)} aria-label={language === 'ru' ? 'Профиль звука' : 'Sound profile'}>
+              <option value="soft">{language === 'ru' ? 'Мягкий' : 'Soft'}</option>
+              <option value="mechanical">{language === 'ru' ? 'Механический' : 'Mechanical'}</option>
+              <option value="deep">{language === 'ru' ? 'Глубокий' : 'Deep'}</option>
+            </select>
+            <label className="volume-control" title={language === 'ru' ? 'Громкость' : 'Volume'}>
+              <span>{language === 'ru' ? 'ГРОМКОСТЬ' : 'VOLUME'}</span>
+              <input type="range" min="0" max="1" step="0.05" value={soundVolume} onChange={(event) => setSoundVolume(Number(event.target.value))} disabled={!soundEnabled} />
+            </label>
+          </div>
           <div className="mode-control" aria-label={language === 'ru' ? 'Режим тренировки' : 'Session mode'}>
             <button className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed} onClick={() => changeMode('timed')}>{t.timed}</button>
             <button className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed} onClick={() => changeMode('passage')}>{t.passageMode}</button>
