@@ -14,31 +14,42 @@ type AppState = {
   setSection: (section: Section) => void
 }
 
-const readTheme = (): Theme => {
-  const saved = localStorage.getItem('keyflow-theme')
-  return saved === 'light' ? 'light' : 'dark'
+// Preferences must never prevent the UI from responding if browser storage is unavailable.
+const readPreference = (key: string): string | null => {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
 }
 
-const readLanguage = (): Language => {
-  return localStorage.getItem('keyflow-language') === 'en' ? 'en' : 'ru'
+const savePreference = (key: string, value: string) => {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // The app remains usable for this session even when persistence is blocked.
+  }
 }
+
+const readTheme = (): Theme => readPreference('keyflow-theme') === 'light' ? 'light' : 'dark'
+const readLanguage = (): Language => readPreference('keyflow-language') === 'en' ? 'en' : 'ru'
 
 export const useAppStore = create<AppState>((set, get) => ({
   theme: readTheme(),
   language: readLanguage(),
   section: 'overview',
   setTheme: (theme) => {
-    localStorage.setItem('keyflow-theme', theme)
     set({ theme })
+    savePreference('keyflow-theme', theme)
   },
   toggleTheme: () => {
     const theme = get().theme === 'dark' ? 'light' : 'dark'
-    localStorage.setItem('keyflow-theme', theme)
     set({ theme })
+    savePreference('keyflow-theme', theme)
   },
   setLanguage: (language) => {
-    localStorage.setItem('keyflow-language', language)
     set({ language })
+    savePreference('keyflow-language', language)
   },
   setSection: (section) => set({ section }),
 }))
