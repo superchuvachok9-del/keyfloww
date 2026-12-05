@@ -621,3 +621,25 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
     animation: none !important;
   }
 }
+
+
+/* Higher-specificity pressed states: override the shared button active rule cleanly. */
+@media (hover: hover) and (pointer: fine) {
+  button.primary-button:active {
+    transform: translateY(-1px) scale(.98);
+  }
+  button.icon-button:active,button.reset-button:active,button.practice-back:active {
+    transform: translateY(0) scale(.98);
+  }
+  button.nav-item:active {
+    transform: translateX(2px) scale(.99);
+  }
+  button.mode-option:active,button.duration-option:active,
+  button.finish-button:active,button.stop-button:active,
+  button.sound-settings-button:active,button.sound-pack-select:active,
+  button.sound-pack-delete:active,button.sound-pack-preview:active,
+  button.period-switch button:active,button.achievement-filters button:active,
+  button.sound-popover-heading button:active {
+    transform: scale(.98);
+  }
+}
