@@ -360,9 +360,6 @@ export default function App() {
               const activeLesson = learningLessons.find((lesson) => lesson.id === activeLessonId)
               if (!activeLesson) return null
               const completed = drillInput === activeLesson.exercise
-              const accuracy = drillInput.length + drillErrors > 0
-                ? Math.round(Math.max(0, drillInput.length - [...drillInput].filter((char, index) => char !== activeLesson.exercise[index]).length) / (drillInput.length + drillErrors) * 100)
-                : 100
               return <section className="lesson-drill panel">
                 <div className="lesson-drill-heading">
                   <div><span className="section-kicker">{language === 'ru' ? 'ПРАКТИЧЕСКОЕ УПРАЖНЕНИЕ' : 'TYPING EXERCISE'}</span><h2>{activeLesson.title}</h2></div>
