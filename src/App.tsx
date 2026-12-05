@@ -5,7 +5,7 @@ import {
   Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check, Clock3,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
   Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
-  Trophy, Zap,
+  Trophy, Zap, Lock,
 } from 'lucide-react'
 import { useAppStore, type Section } from './store'
 import TypingPractice from './TypingPractice'
@@ -122,6 +122,42 @@ export default function App() {
   const averageAccuracy = sessions.length ? Math.round(sessions.reduce((sum, session) => sum + (Number(session.accuracy) || 0), 0) / sessions.length) : 0
   const totalPracticeSeconds = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0)
   const totalPracticeMinutes = Math.floor(totalPracticeSeconds / 60)
+
+  const totalCharacters = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.characters) || 0), 0)
+  const completedLessonsStorageKey = 'keyflow-completed-lessons'
+  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
+    try {
+      const value: unknown = JSON.parse(window.localStorage.getItem(completedLessonsStorageKey) || '[]')
+      return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+    } catch { return [] }
+  })
+  const markLessonComplete = (id: string) => {
+    setCompletedLessons((current) => {
+      if (current.includes(id)) return current
+      const next = [...current, id]
+      try { window.localStorage.setItem(completedLessonsStorageKey, JSON.stringify(next)) } catch { /* Keep progress for this session. */ }
+      return next
+    })
+  }
+  const learningLessons = [
+    { id: 'home-row', level: '01', title: language === 'ru' ? 'Домашний ряд' : 'Home row', keys: 'Ф Ы В А О Л Д Ж', time: '5 min', description: language === 'ru' ? 'Поставь пальцы на базовые клавиши и научись возвращать их в исходное положение.' : 'Place your fingers on the home keys and learn to return to the starting position.', tip: language === 'ru' ? 'Не смотри на клавиатуру. Почувствуй небольшие выступы на клавишах Ф и Ж.' : 'Keep your eyes off the keyboard. Feel the small bumps on F and J.' },
+    { id: 'top-row', level: '02', title: language === 'ru' ? 'Верхний ряд' : 'Top row', keys: 'Й Ц У К Е Н Г Ш Щ З Х', time: '7 min', description: language === 'ru' ? 'Освой движение пальцев вверх, не теряя опору на домашнем ряду.' : 'Learn the upward finger movement without losing your home-row position.', tip: language === 'ru' ? 'Возвращай каждый палец на домашнюю клавишу после нажатия.' : 'Return each finger to its home key after every press.' },
+    { id: 'bottom-row', level: '03', title: language === 'ru' ? 'Нижний ряд' : 'Bottom row', keys: 'Я Ч С М И Т Ь Б Ю', time: '7 min', description: language === 'ru' ? 'Добавь нижний ряд и научись точно опускать пальцы.' : 'Add the bottom row and build accuracy with downward reaches.', tip: language === 'ru' ? 'Двигай пальцами, а не всей кистью. Не торопись.' : 'Move your fingers, not your whole hand. Take your time.' },
+    { id: 'shift', level: '04', title: language === 'ru' ? 'Заглавные буквы' : 'Capital letters', keys: 'Shift + буква', time: '5 min', description: language === 'ru' ? 'Научись нажимать Shift противоположной рукой.' : 'Practice using Shift with the opposite hand from the letter.', tip: language === 'ru' ? 'Для заглавной буквы используй Shift другой рукой, чтобы не ломать ритм.' : 'Use the opposite hand for Shift to keep your rhythm balanced.' },
+    { id: 'punctuation', level: '05', title: language === 'ru' ? 'Знаки и цифры' : 'Punctuation and numbers', keys: '.,!? 12345', time: '8 min', description: language === 'ru' ? 'Добавь в навык цифры, знаки препинания и специальные символы.' : 'Bring numbers, punctuation, and common symbols into your muscle memory.', tip: language === 'ru' ? 'Сначала добейся точности, затем постепенно увеличивай темп.' : 'Build accuracy first, then gradually increase your pace.' },
+    { id: 'flow', level: '06', title: language === 'ru' ? 'Ритм и скорость' : 'Rhythm and speed', keys: 'Все клавиши', time: '10 min', description: language === 'ru' ? 'Соедини знакомые движения в ровный поток без лишнего напряжения.' : 'Combine familiar movements into a steady flow without unnecessary tension.', tip: language === 'ru' ? 'Сохраняй одинаковый ритм. Не ускоряйся ценой ошибок.' : 'Keep a steady rhythm. Do not trade accuracy for speed.' },
+  ]
+  const achievementItems = [
+    { id: 'first-session', icon: <Play size={18} />, title: language === 'ru' ? 'Первый шаг' : 'First steps', description: language === 'ru' ? 'Заверши первую тренировку' : 'Complete your first session', current: sessions.length, target: 1, unlocked: sessions.length >= 1 },
+    { id: 'ten-sessions', icon: <Keyboard size={18} />, title: language === 'ru' ? 'Входишь в ритм' : 'Finding your rhythm', description: language === 'ru' ? 'Заверши 10 тренировок' : 'Complete 10 sessions', current: sessions.length, target: 10, unlocked: sessions.length >= 10 },
+    { id: 'hundred-sessions', icon: <Trophy size={18} />, title: language === 'ru' ? 'Мастер привычки' : 'Habit builder', description: language === 'ru' ? 'Заверши 100 тренировок' : 'Complete 100 sessions', current: sessions.length, target: 100, unlocked: sessions.length >= 100 },
+    { id: 'speed-40', icon: <Zap size={18} />, title: language === 'ru' ? 'Быстрые пальцы' : 'Quick fingers', description: language === 'ru' ? 'Достигни скорости 40 WPM' : 'Reach 40 WPM', current: bestWpm, target: 40, unlocked: bestWpm >= 40 },
+    { id: 'speed-80', icon: <Zap size={18} />, title: language === 'ru' ? 'На высокой скорости' : 'Full speed', description: language === 'ru' ? 'Достигни скорости 80 WPM' : 'Reach 80 WPM', current: bestWpm, target: 80, unlocked: bestWpm >= 80 },
+    { id: 'accuracy-98', icon: <Target size={18} />, title: language === 'ru' ? 'Точность' : 'Precision', description: language === 'ru' ? 'Покажи точность 98% в тренировке' : 'Reach 98% accuracy in a session', current: Math.max(0, ...sessions.map((session) => session.accuracy || 0)), target: 98, unlocked: sessions.some((session) => session.accuracy >= 98) },
+    { id: 'ten-thousand', icon: <Award size={18} />, title: language === 'ru' ? 'Тысячи нажатий' : 'Keystroke collector', description: language === 'ru' ? 'Набери 10 000 символов' : 'Type 10,000 characters', current: totalCharacters, target: 10000, unlocked: totalCharacters >= 10000 },
+    { id: 'five-hours', icon: <Clock3 size={18} />, title: language === 'ru' ? 'Время инвестиций' : 'Time well spent', description: language === 'ru' ? 'Проведи за печатью 5 часов' : 'Practice for 5 hours', current: totalPracticeSeconds, target: 18000, unlocked: totalPracticeSeconds >= 18000 },
+    { id: 'streak-3', icon: <Flame size={18} />, title: language === 'ru' ? 'Три дня подряд' : 'Three-day streak', description: language === 'ru' ? 'Тренируйся 3 дня подряд' : 'Practice 3 days in a row', current: streak, target: 3, unlocked: streak >= 3 },
+  ]
 
 
   return (
@@ -279,6 +315,52 @@ export default function App() {
                 </div>
               )}
             </section>
+          </motion.div>
+        ) : section === 'learn' ? (
+          <motion.div className="page-content learning-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="welcome-row">
+              <div>
+                <div className="eyebrow"><span className="status-dot" /> {language === 'ru' ? 'ПУТЬ К СЛЕПОЙ ПЕЧАТИ' : 'TOUCH TYPING ROADMAP'}</div>
+                <h1>{language === 'ru' ? 'Учись по шагам.' : 'Learn one step at a time.'}</h1>
+                <p className="welcome-subtitle">{language === 'ru' ? 'Короткие уроки, правильная техника и устойчивый прогресс.' : 'Short lessons, good technique, and steady progress.'}</p>
+              </div>
+            </div>
+            <section className="learning-intro panel">
+              <div className="learning-intro-icon"><BookOpen size={22} /></div>
+              <div><span className="section-kicker">{language === 'ru' ? 'ТВОЙ МАРШРУТ' : 'YOUR LEARNING PATH'}</span><h2>{language === 'ru' ? 'От первых клавиш до уверенного ритма' : 'From your first keys to a confident rhythm'}</h2><p>{language === 'ru' ? 'Проходи уроки по порядку. Отмечай изученные темы и закрепляй их в обычной тренировке.' : 'Work through the lessons in order. Mark each topic complete and reinforce it in a regular practice session.'}</p></div>
+              <div className="learning-progress"><strong>{completedLessons.length}/{learningLessons.length}</strong><span>{language === 'ru' ? 'уроков' : 'lessons'}</span><div><i style={{ width: (completedLessons.length / learningLessons.length * 100) + '%' }} /></div></div>
+            </section>
+            <div className="lesson-grid">
+              {learningLessons.map((lesson, index) => {
+                const done = completedLessons.includes(lesson.id)
+                const available = index === 0 || completedLessons.includes(learningLessons[index - 1].id)
+                return <article className={`lesson-card ${done ? 'is-done' : ''} ${!available ? 'is-locked' : ''}`} key={lesson.id}>
+                  <div className="lesson-card-top"><span className="lesson-number">{lesson.level}</span><span className="lesson-time">{lesson.time}</span>{done && <Check size={16} className="lesson-check" />}</div>
+                  <h3>{lesson.title}</h3><p>{lesson.description}</p>
+                  <div className="lesson-keys">{lesson.keys}</div>
+                  <div className="lesson-tip"><Sparkles size={14} /><span>{lesson.tip}</span></div>
+                  <button className={done ? 'lesson-action completed' : 'lesson-action'} disabled={!available} onClick={() => markLessonComplete(lesson.id)}>{done ? (language === 'ru' ? 'Урок пройден' : 'Completed') : !available ? (language === 'ru' ? 'Сначала предыдущий урок' : 'Complete the previous lesson first') : (language === 'ru' ? 'Отметить пройденным' : 'Mark as complete')}</button>
+                </article>
+              })}
+            </div>
+            <div className="learning-footer panel"><div><strong>{language === 'ru' ? 'Закрепи навык на практике' : 'Reinforce what you learned'}</strong><p>{language === 'ru' ? 'После урока потренируйся в KEYFLOW и следи за точностью.' : 'After a lesson, practice in KEYFLOW and keep an eye on accuracy.'}</p></div><button className="primary-button" onClick={() => setSection('practice')}><Play size={15} fill="currentColor" /> {t.start}<ArrowRight size={15} /></button></div>
+          </motion.div>
+        ) : section === 'achievements' ? (
+          <motion.div className="page-content achievements-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="welcome-row">
+              <div>
+                <div className="eyebrow"><span className="status-dot" /> {language === 'ru' ? 'ТВОИ ДОСТИЖЕНИЯ' : 'YOUR ACHIEVEMENTS'}</div>
+                <h1>{language === 'ru' ? 'Каждый шаг имеет значение.' : 'Every step counts.'}</h1>
+                <p className="welcome-subtitle">{language === 'ru' ? 'Награды открываются автоматически по мере твоего прогресса.' : 'Earn achievements automatically as you make progress.'}</p>
+              </div>
+            </div>
+            <div className="achievement-summary panel"><div className="achievement-summary-icon"><Trophy size={23} /></div><div><strong>{achievementItems.filter((item) => item.unlocked).length} / {achievementItems.length}</strong><span>{language === 'ru' ? 'достижений открыто' : 'achievements unlocked'}</span></div><div className="achievement-summary-progress"><i style={{ width: (achievementItems.filter((item) => item.unlocked).length / achievementItems.length * 100) + '%' }} /></div></div>
+            <div className="achievement-grid">
+              {achievementItems.map((item) => <article className={`achievement-card ${item.unlocked ? 'is-unlocked' : ''}`} key={item.id}>
+                <div className="achievement-icon">{item.icon}</div><div className="achievement-copy"><h3>{item.title}</h3><p>{item.description}</p><div className="achievement-progress"><span style={{ width: Math.min(100, item.current / item.target * 100) + '%' }} /></div><small>{item.id === 'five-hours' ? Math.floor(item.current / 60) + ' / 300 ' + (language === 'ru' ? 'мин' : 'min') : Math.min(item.current, item.target).toLocaleString()} / {item.target.toLocaleString()}</small></div>
+                <span className="achievement-status">{item.unlocked ? <Check size={16} /> : <Lock size={15} />}</span>
+              </article>)}
+            </div>
           </motion.div>
         ) : (
           <motion.div className="empty-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
