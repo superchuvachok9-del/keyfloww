@@ -87,6 +87,16 @@ const labels = {
   },
 }
 
+const shufflePassages = (length: number, avoid = -1) => {
+  const values = Array.from({ length }, (_, index) => index)
+  for (let index = values.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1))
+    ;[values[index], values[swap]] = [values[swap], values[index]]
+  }
+  if (values.length > 1 && values[0] === avoid) [values[0], values[1]] = [values[1], values[0]]
+  return values
+}
+
 const formatTime = (seconds: number) => {
   const safe = Math.max(0, Math.floor(seconds))
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`
@@ -122,7 +132,8 @@ export default function TypingPractice({ language, onBack }: Props) {
   const [typed, setTyped] = useState('')
   const [running, setRunning] = useState(false)
   const [completed, setCompleted] = useState(false)
-  const [passageIndex, setPassageIndex] = useState(() => Math.floor(Math.random() * passages.ru.length))
+  const [passageOrder, setPassageOrder] = useState(() => shufflePassages(passages.ru.length))
+  const [passageIndex, setPassageIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [finishElapsed, setFinishElapsed] = useState<number | null>(null)
   const [errors, setErrors] = useState(0)
@@ -130,7 +141,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
-  const passage = useMemo(() => passages[language][passageIndex % passages[language].length], [language, passageIndex])
+  const passage = useMemo(() => passages[language][passageOrder[passageIndex]], [language, passageOrder, passageIndex])
 
   const correctCount = useMemo(
     () => [...typed].reduce((count, char, index) => count + (char === passage[index] ? 1 : 0), 0),
@@ -190,11 +201,14 @@ export default function TypingPractice({ language, onBack }: Props) {
   }, [])
 
   const reset = (nextPassage = false) => {
-    if (nextPassage) setPassageIndex((value) => {
-      const length = passages[language].length
-      if ((value + 1) % length === 0) return Math.floor(Math.random() * length)
-      return value + 1
-    })
+    if (nextPassage) {
+      if (passageIndex + 1 >= passageOrder.length) {
+        setPassageOrder(shufflePassages(passages[language].length, passageOrder[passageIndex]))
+        setPassageIndex(0)
+      } else {
+        setPassageIndex((value) => value + 1)
+      }
+    }
     setTyped('')
     setElapsed(0)
     setFinishElapsed(null)
