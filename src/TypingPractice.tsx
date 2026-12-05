@@ -242,18 +242,28 @@ export default function TypingPractice({ language, onBack }: Props) {
         <Metric icon={<Target size={16} />} label={t.errors} value={`${errors}`} suffix="" />
       </div>
 
-      <section className={`typing-panel ${completed ? 'is-completed' : ''}`} onClick={() => inputRef.current?.focus()}>
+      <motion.section className={`typing-panel ${completed ? 'is-completed' : '' } ${running ? 'is-running' : ''}`} onClick={() => inputRef.current?.focus()} layout transition={{ layout: { duration: 0.28, ease: 'easeOut' } }}>
         <div className="typing-panel-top">
           <span>{running ? (language === 'ru' ? 'ИДЁТ ТРЕНИРОВКА' : 'SESSION IN PROGRESS') : completed ? t.finish.toUpperCase() : (language === 'ru' ? 'ГОТОВ К СТАРТУ' : 'READY WHEN YOU ARE')}</span>
           <span>{typed.length} / {passage.length} {t.characters.toLowerCase()}</span>
         </div>
-        <div className="typing-progress"><span style={{ width: `${progress}%` }} /></div>
+        <div className="typing-progress"><motion.span animate={{ width: `${progress}%` }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} /></div>
         <div className="passage-text">
           {Array.from(passage).map((char, index) => {
             const isTyped = index < typed.length
             const isCorrect = isTyped && typed[index] === char
             const isCurrent = index === typed.length && !completed
-            return <span key={index} className={isCurrent ? 'char current' : isTyped ? (isCorrect ? 'char correct' : 'char incorrect') : 'char'}>{char}</span>
+            const justTyped = isTyped && index === typed.length - 1
+            return (
+              <motion.span
+                key={index}
+                className={isCurrent ? 'char current' : isTyped ? (isCorrect ? 'char correct' : 'char incorrect') : 'char'}
+                animate={justTyped ? { y: [0, -4, 0], scale: [1, 1.08, 1] } : { y: 0, scale: 1 }}
+                transition={{ duration: 0.19, ease: 'easeOut' }}
+              >
+                {char}
+              </motion.span>
+            )
           })}
         </div>
         <input
@@ -278,7 +288,7 @@ export default function TypingPractice({ language, onBack }: Props) {
           <span><i className="legend-dot bad" /> {t.wrong}</span>
           <span className="typing-hint">{mode === 'timed' ? t.hintTimed : t.hintPassage}</span>
         </div>
-      </section>
+      </motion.section>
 
       {completed ? (
         <motion.section className="result-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
