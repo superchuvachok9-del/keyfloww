@@ -3,7 +3,7 @@ import { create } from 'zustand'
 export type Theme = 'dark' | 'light'
 export type Language = 'ru' | 'en'
 export type SoundProfile = 'soft' | 'mechanical' | 'deep'
-export type Section = 'overview' | 'practice' | 'learn' | 'statistics' | 'achievements'
+export type Section = 'overview' | 'practice' | 'statistics' | 'achievements'
 
 type AppState = {
   theme: Theme
