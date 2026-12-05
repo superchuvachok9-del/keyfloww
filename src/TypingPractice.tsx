@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X, Play } from 'lucide-react'
 import { useAppStore, type Language, type SoundProfile } from './store'
 import { playCompletionSound, playKeySound } from './features/audio/audio'
 
@@ -71,7 +71,7 @@ const labels = {
     hintPassage: 'Время начнёт считаться с первого символа. Закончи текст или нажми «Завершить».',
     finishButton: 'Завершить', elapsed: 'Затрачено', characters: 'СИМВОЛЫ',
     empty: 'Результат появится здесь после тренировки.',
-    sound: 'Звук клавиатуры', stop: 'Остановить', stopped: 'Тренировка остановлена', stoppedHint: 'Попытка остановлена и не попадёт в статистику.',
+    sound: 'Звук клавиатуры', stop: 'Пауза', resume: 'Продолжить', stopped: 'Тренировка на паузе', stoppedHint: 'Время остановлено. Можешь продолжить с того же места или начать заново.',
   },
   en: {
     eyebrow: 'TYPING SESSION', title: 'Find your flow.',
@@ -86,7 +86,7 @@ const labels = {
     hintPassage: 'The clock starts with your first character. Finish the text or press “Finish”.',
     finishButton: 'Finish', elapsed: 'Elapsed', characters: 'CHARACTERS',
     empty: 'Your result will appear here after your session.',
-    sound: 'Keyboard sound', stop: 'Stop session', stopped: 'Session stopped', stoppedHint: 'This attempt was stopped and will not be added to your stats.',
+    sound: 'Keyboard sound', stop: 'Pause', resume: 'Resume', stopped: 'Session paused', stoppedHint: 'The timer is paused. Resume from where you left off or start over.',
   },
 }
 
@@ -171,6 +171,15 @@ export default function TypingPractice({ language, onBack }: Props) {
     setRunning(false)
     setStopped(true)
     inputRef.current?.blur()
+  }
+
+  const resumeSession = () => {
+    if (!stopped || completed) return
+    // Rebase the clock so paused time is excluded from the session.
+    startedAtRef.current = Date.now() - elapsed * 1000
+    setStopped(false)
+    setRunning(true)
+    window.requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   const finishSession = () => {
@@ -340,7 +349,7 @@ export default function TypingPractice({ language, onBack }: Props) {
           </div>
           <div className="mode-control" aria-label={language === 'ru' ? 'Режим тренировки' : 'Session mode'}>
             <button className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('timed')}>{t.timed}</button>
-            <button className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed} onClick={() => changeMode('passage')}>{t.passageMode}</button>
+            <button className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('passage')}>{t.passageMode}</button>
           </div>
           {mode === 'timed' && <div className="duration-control">
             <span>{t.chooseTime}</span>
@@ -414,9 +423,12 @@ export default function TypingPractice({ language, onBack }: Props) {
       </motion.section>
 
       {stopped ? (
-        <motion.section className="stopped-card" initial={{ opacity:  0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.section className="stopped-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <div><strong>{t.stopped}</strong><p>{t.stoppedHint}</p></div>
-          <button className="reset-button" onClick={() => reset(false)}><RotateCcw size={14} /> {t.reset}</button>
+          <div className="stopped-actions">
+            <button className="primary-button" onClick={resumeSession}><Play size={14} /> {t.resume}</button>
+            <button className="reset-button" onClick={() => reset(false)}><RotateCcw size={14} /> {t.reset}</button>
+          </div>
         </motion.section>
       ) : completed ? (
         <motion.section className="result-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
