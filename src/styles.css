@@ -376,3 +376,64 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
 .statistics-page .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 @media (max-width:900px) { .statistics-page .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:650px) { .statistics-page .stats-grid { grid-template-columns:1fr; } }
+
+
+/* Learning path */
+.learning-intro { display:grid; grid-template-columns:auto minmax(0,1fr) 150px; align-items:center; gap:18px; padding:22px; margin-bottom:22px; }
+.learning-intro-icon,.achievement-summary-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.learning-intro h2 { margin:5px 0 6px; color:var(--text); font:700 17px Manrope,sans-serif; }
+.learning-intro p { max-width:620px; margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
+.learning-progress { display:flex; flex-direction:column; align-items:flex-end; color:var(--muted); font-size:10px; }
+.learning-progress strong { color:var(--text); font:700 24px Manrope,sans-serif; }
+.learning-progress div,.achievement-summary-progress,.achievement-progress { overflow:hidden; width:100%; height:5px; border-radius:9px; background:var(--surface-3); }
+.learning-progress div { margin-top:9px; }
+.learning-progress i,.achievement-summary-progress i,.achievement-progress span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .25s ease; }
+.lesson-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.lesson-card { display:flex; flex-direction:column; min-height:270px; padding:17px; border:1px solid var(--border); border-radius:14px; background:var(--surface); transition:border-color .2s,transform .2s,opacity .2s; }
+.lesson-card:not(.is-locked):hover { border-color:color-mix(in srgb,var(--accent) 45%,var(--border)); transform:translateY(-2px); }
+.lesson-card.is-locked { opacity:.48; }
+.lesson-card.is-done { border-color:color-mix(in srgb,var(--accent) 38%,var(--border)); }
+.lesson-card-top { display:flex; align-items:center; gap:9px; color:var(--muted); }
+.lesson-number { display:grid; place-items:center; width:29px; height:29px; border-radius:8px; background:var(--surface-3); color:var(--accent); font:700 11px 'DM Mono',monospace; }
+.lesson-time { margin-left:auto; font:10px 'DM Mono',monospace; }
+.lesson-check { color:var(--accent); }
+.lesson-card h3 { margin:17px 0 6px; color:var(--text); font:700 14px Manrope,sans-serif; }
+.lesson-card>p { min-height:36px; margin:0; color:var(--muted); font-size:10px; line-height:1.55; }
+.lesson-keys { margin:13px 0; padding:9px 10px; border:1px solid var(--border); border-radius:7px; color:var(--text); background:var(--surface-2); font:10px 'DM Mono',monospace; text-align:center; }
+.lesson-tip { display:flex; gap:7px; align-items:flex-start; margin:0 0 13px; color:var(--muted); font-size:10px; line-height:1.5; }
+.lesson-tip svg { flex:none; color:var(--accent); }
+.lesson-action { width:100%; margin-top:auto; padding:9px 10px; border:1px solid var(--border); border-radius:7px; color:var(--text); background:var(--surface-2); font:600 10px Manrope,sans-serif; cursor:pointer; }
+.lesson-action:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+.lesson-action:disabled { cursor:not-allowed; }
+.lesson-action.completed { color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
+.learning-footer { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-top:18px; padding:18px 20px; }
+.learning-footer strong { color:var(--text); font:700 13px Manrope,sans-serif; }
+.learning-footer p { margin:5px 0 0; color:var(--muted); font-size:10px; }
+
+/* Achievements */
+.achievement-summary { display:flex; align-items:center; gap:15px; padding:18px 20px; margin-bottom:18px; }
+.achievement-summary>div:nth-child(2) { display:flex; flex-direction:column; gap:3px; }
+.achievement-summary strong { color:var(--text); font:700 22px Manrope,sans-serif; }
+.achievement-summary span { color:var(--muted); font-size:10px; }
+.achievement-summary-progress { max-width:220px; margin-left:auto; }
+.achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.achievement-card { display:flex; align-items:flex-start; gap:13px; min-width:0; padding:16px; border:1px solid var(--border); border-radius:13px; background:var(--surface); opacity:.62; }
+.achievement-card.is-unlocked { opacity:1; border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); }
+.achievement-icon { display:grid; place-items:center; flex:none; width:39px; height:39px; border-radius:11px; color:var(--muted); background:var(--surface-3); }
+.achievement-card.is-unlocked .achievement-icon { color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.achievement-copy { flex:1; min-width:0; }
+.achievement-copy h3 { margin:1px 0 4px; color:var(--text); font:700 12px Manrope,sans-serif; }
+.achievement-copy p { margin:0 0 11px; color:var(--muted); font-size:10px; }
+.achievement-progress { height:4px; }
+.achievement-copy small { display:block; margin-top:6px; color:var(--subtle); font:9px 'DM Mono',monospace; }
+.achievement-status { display:grid; place-items:center; flex:none; width:25px; height:25px; border-radius:50%; color:var(--muted); background:var(--surface-3); }
+.achievement-card.is-unlocked .achievement-status { color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
+@media (max-width:1000px) { .lesson-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:700px) {
+  .learning-intro { grid-template-columns:auto minmax(0,1fr); }
+  .learning-progress { grid-column:1 / -1; align-items:flex-start; }
+  .learning-progress div { max-width:none; }
+  .lesson-grid,.achievement-grid { grid-template-columns:1fr; }
+  .learning-footer { align-items:flex-start; flex-direction:column; }
+  .achievement-summary-progress { max-width:100px; }
+}
