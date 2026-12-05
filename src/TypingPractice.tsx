@@ -72,19 +72,18 @@ export default function TypingPractice({ language, onBack }: Props) {
   useEffect(() => {
     if (!running) return
     const timer = window.setInterval(() => {
-      setRemaining((value) => {
-        if (value <= 1) {
-          window.clearInterval(timer)
-          setRunning(false)
-          setFinishElapsed(duration)
-          setCompleted(true)
-          return 0
-        }
-        return value - 1
-      })
+      setRemaining((value) => Math.max(0, value - 1))
     }, 1000)
     return () => window.clearInterval(timer)
   }, [running])
+
+  useEffect(() => {
+    if (running && remaining === 0) {
+      setRunning(false)
+      setFinishElapsed(duration)
+      setCompleted(true)
+    }
+  }, [running, remaining, duration])
 
   useEffect(() => {
     if (completed && !savedRef.current && typed.length > 0) {
