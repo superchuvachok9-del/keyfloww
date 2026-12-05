@@ -643,3 +643,20 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
     transform: scale(.98);
   }
 }
+
+.daily-challenges-panel { min-height: 0; margin-top: 15px; }
+.daily-xp-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb,var(--accent) 25%,var(--border)); border-radius: 20px; padding: 6px 9px; color: var(--accent); background: color-mix(in srgb,var(--accent) 8%,transparent); font: 600 10px 'DM Mono',monospace; }
+.daily-challenge-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 17px; }
+.daily-task { min-width: 0; padding: 13px 14px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); }
+.daily-task-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.daily-task-heading strong { font: 600 11px Manrope,sans-serif; }
+.daily-task-heading > span { flex-shrink: 0; color: var(--accent); font: 500 9px 'DM Mono',monospace; }
+.daily-task p { min-height: 28px; margin: 6px 0 10px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.daily-task-progress { height: 4px; overflow: hidden; border-radius: 5px; background: var(--surface-3); }
+.daily-task-progress span { display: block; height: 100%; border-radius: inherit; background: var(--subtle); transition: width .25s ease; }
+.daily-task.is-complete .daily-task-progress span { background: var(--accent); }
+.daily-task-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); }
+.daily-task-meta small { font: 9px 'DM Mono',monospace; }
+.daily-task-meta > span { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-size: 9px; }
+.progress-footer strong { color: var(--accent); font: 600 10px 'DM Mono',monospace; }
+@media (max-width: 900px) { .daily-challenge-grid { grid-template-columns: 1fr; } .daily-task p { min-height: 0; } }
