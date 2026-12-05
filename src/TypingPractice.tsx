@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap } from 'lucide-react'
 import type { Language } from './store'
 
-type Props = { language: Language }
+type Props = { language: Language; onBack: () => void }
 type Duration = 15 | 30 | 60
 
 const passages: Record<Language, string[]> = {
@@ -44,7 +45,7 @@ const labels = {
   },
 }
 
-export default function TypingPractice({ language }: Props) {
+export default function TypingPractice({ language, onBack }: Props) {
   const t = labels[language]
   const [duration, setDuration] = useState<Duration>(30)
   const [remaining, setRemaining] = useState<number>(30)
@@ -52,6 +53,8 @@ export default function TypingPractice({ language }: Props) {
   const [running, setRunning] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [passageIndex, setPassageIndex] = useState(0)
+  const [finishElapsed, setFinishElapsed] = useState<number | null>(null)
+  const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
   const passage = useMemo(() => passages[language][passageIndex % passages[language].length], [language, passageIndex])
@@ -62,7 +65,7 @@ export default function TypingPractice({ language }: Props) {
   )
   const errors = typed.length - correctCount
   const accuracy = typed.length ? Math.round((correctCount / typed.length) * 100) : 100
-  const elapsed = duration - remaining
+  const elapsed = finishElapsed ?? (duration - remaining)
   const speed = elapsed > 0 ? Math.round((correctCount / 5) / (elapsed / 60)) : 0
   const progress = Math.min(100, (typed.length / passage.length) * 100)
 
@@ -73,6 +76,7 @@ export default function TypingPractice({ language }: Props) {
         if (value <= 1) {
           window.clearInterval(timer)
           setRunning(false)
+          setFinishElapsed(duration)
           setCompleted(true)
           return 0
         }
@@ -110,6 +114,8 @@ export default function TypingPractice({ language }: Props) {
   const reset = (nextPassage = false) => {
     if (nextPassage) setPassageIndex((value) => value + 1)
     setTyped('')
+    setFinishElapsed(null)
+    startedAtRef.current = null
     setRemaining(duration)
     setRunning(false)
     setCompleted(false)
@@ -121,6 +127,8 @@ export default function TypingPractice({ language }: Props) {
     setDuration(value)
     setRemaining(value)
     setTyped('')
+    setFinishElapsed(null)
+    startedAtRef.current = null
     setRunning(false)
     setCompleted(false)
     savedRef.current = false
@@ -130,8 +138,13 @@ export default function TypingPractice({ language }: Props) {
     if (completed) return
     const next = value.slice(0, passage.length)
     setTyped(next)
-    if (next.length > 0 && !running) setRunning(true)
+    if (next.length > 0 && !running) {
+      startedAtRef.current = Date.now()
+      setRunning(true)
+    }
     if (next.length >= passage.length) {
+      const seconds = startedAtRef.current === null ? 1 : Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000))
+      setFinishElapsed(seconds)
       setRunning(false)
       setCompleted(true)
     }
@@ -145,7 +158,7 @@ export default function TypingPractice({ language }: Props) {
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
         </div>
-        <button className="practice-back" onClick={() => window.dispatchEvent(new CustomEvent('keyflow:overview'))}><ArrowLeft size={15} /> {t.back}</button>
+        <button className="practice-back" onClick={onBack}><ArrowLeft size={15} /> {t.back}</button>
       </div>
 
       <div className="practice-controls">
@@ -220,7 +233,7 @@ export default function TypingPractice({ language }: Props) {
   )
 }
 
-function Metric({ icon, label, value, suffix, accent = false }: { icon: React.ReactNode; label: string; value: string; suffix: string; accent?: boolean }) {
+function Metric({ icon, label, value, suffix, accent = false }: { icon: ReactNode; label: string; value: string; suffix: string; accent?: boolean }) {
   return (
     <div className={`practice-metric ${accent ? 'metric-warning' : ''}`}>
       <div className="metric-label">{icon}<span>{label}</span></div>
