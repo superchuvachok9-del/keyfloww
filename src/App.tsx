@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, Award, Check, Clock3,
+  Activity, ArrowRight, Award, Check, Clock3,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
   Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
   Trophy, Zap, Lock,
@@ -104,6 +104,7 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false)
 
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
+  const [chartMetric, setChartMetric] = useState<'speed' | 'accuracy'>('speed')
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions)
   const [achievementFilter, setAchievementFilter] = useState<'all' | 'unlocked' | 'locked'>('all')
 
@@ -226,16 +227,27 @@ export default function App() {
       date.setDate(date.getDate() - (chartDays - index - 1))
       const matches = sessions.filter((session) => sameDay(new Date(session.date), date))
       const average = matches.length ? matches.reduce((sum, session) => sum + session.wpm, 0) / matches.length : 0
-      return { average, count: matches.length, date }
+      const accuracy = matches.length ? matches.reduce((sum, session) => sum + session.accuracy, 0) / matches.length : 0
+      return { average, accuracy, count: matches.length, date }
     })
-    const max = Math.max(1, ...days.map((day) => day.average))
-    return days.map((day) => ({ ...day, height: day.average ? Math.max(8, day.average / max * 100) : 3 }))
-  }, [sessions, chartDays])
+    const max = chartMetric === 'speed' ? Math.max(1, ...days.map((day) => day.average)) : 100
+    return days.map((day) => {
+      const value = chartMetric === 'speed' ? day.average : day.accuracy
+      return { ...day, height: value ? Math.max(8, value / max * 100) : 3 }
+    })
+  }, [sessions, chartDays, chartMetric])
   const periodSessions = sessions.filter((session) => {
     const age = Date.now() - new Date(session.date).getTime()
     return Number.isFinite(age) && age >= 0 && age < chartDays * 86400000
   })
   const periodAverage = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.wpm, 0) / periodSessions.length) : 0
+  const periodAccuracy = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.accuracy, 0) / periodSessions.length) : 0
+  const previousPeriodSessions = sessions.filter((session) => {
+    const age = Date.now() - new Date(session.date).getTime()
+    return Number.isFinite(age) && age >= chartDays * 86400000 && age < chartDays * 2 * 86400000
+  })
+  const previousPeriodAverage = previousPeriodSessions.length ? Math.round(previousPeriodSessions.reduce((sum, session) => sum + session.wpm, 0) / previousPeriodSessions.length) : 0
+  const speedChange = previousPeriodSessions.length ? periodAverage - previousPeriodAverage : null
   const averageAccuracy = sessions.length ? Math.round(sessions.reduce((sum, session) => sum + (Number(session.accuracy) || 0), 0) / sessions.length) : 0
   const totalPracticeSeconds = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0)
   const totalPracticeMinutes = Math.floor(totalPracticeSeconds / 60)
@@ -385,20 +397,35 @@ export default function App() {
             </div>
             <section className="panel performance-panel">
               <div className="panel-heading">
-                <div><span className="section-kicker">{language === 'ru' ? 'ДИНАМИКА' : 'PERFORMANCE'}</span><h3>{language === 'ru' ? 'Скорость печати' : 'Typing speed'}</h3></div>
-                <div className="period-switch">
-                  <button className={chartPeriod === 'week' ? 'active' : ''} onClick={() => setChartPeriod('week')}>{language === 'ru' ? '7 дней' : '7 days'}</button>
-                  <button className={chartPeriod === 'month' ? 'active' : ''} onClick={() => setChartPeriod('month')}>{language === 'ru' ? '30 дней' : '30 days'}</button>
+                <div><span className="section-kicker">{language === 'ru' ? 'ДИНАМИКА' : 'PERFORMANCE'}</span><h3>{language === 'ru' ? 'Результаты по дням' : 'Daily performance'}</h3></div>
+                <div className="performance-controls">
+                  <div className="metric-switch">
+                    <button aria-pressed={chartMetric === 'speed'} className={chartMetric === 'speed' ? 'active' : ''} onClick={() => setChartMetric('speed')}>{language === 'ru' ? 'Скорость' : 'Speed'}</button>
+                    <button aria-pressed={chartMetric === 'accuracy'} className={chartMetric === 'accuracy' ? 'active' : ''} onClick={() => setChartMetric('accuracy')}>{language === 'ru' ? 'Точность' : 'Accuracy'}</button>
+                  </div>
+                  <div className="period-switch">
+                    <button aria-pressed={chartPeriod === 'week'} className={chartPeriod === 'week' ? 'active' : ''} onClick={() => setChartPeriod('week')}>{language === 'ru' ? '7 дней' : '7 days'}</button>
+                    <button aria-pressed={chartPeriod === 'month'} className={chartPeriod === 'month' ? 'active' : ''} onClick={() => setChartPeriod('month')}>{language === 'ru' ? '30 дней' : '30 days'}</button>
+                  </div>
                 </div>
               </div>
-              <div className="performance-summary"><strong>{periodAverage}</strong><span>WPM</span><small>{language === 'ru' ? 'средняя скорость за период' : 'average speed for this period'}</small></div>
+              <div className="performance-metrics">
+                <div className="performance-summary"><strong>{chartMetric === 'speed' ? periodAverage : periodAccuracy}</strong><span>{chartMetric === 'speed' ? 'WPM' : '%'}</span><small>{chartMetric === 'speed' ? (language === 'ru' ? 'средняя скорость за период' : 'average speed for this period') : (language === 'ru' ? 'средняя точность за период' : 'average accuracy for this period')}</small></div>
+                <div className="period-comparison">
+                  <span>{language === 'ru' ? 'К прошлому периоду' : 'vs previous period'}</span>
+                  <strong className={speedChange === null ? '' : speedChange > 0 ? 'is-positive' : speedChange < 0 ? 'is-negative' : ''}>
+                    {speedChange === null ? '—' : `${speedChange > 0 ? '+' : ''}${speedChange} WPM`}
+                  </strong>
+                  <small>{previousPeriodSessions.length ? `${previousPeriodSessions.length} ${language === 'ru' ? 'трен.' : 'sessions'}` : (language === 'ru' ? 'Нет данных' : 'No data')}</small>
+                </div>
+              </div>
               <div className={chartPeriod === 'month' ? 'performance-bars month-bars' : 'performance-bars'}>
-                {chartData.map((day) => <div className="performance-bar-slot" key={day.date.toISOString()} title={day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')}>
-                  <div className="performance-bar-track"><span style={{ height: day.height + '%' }} className={day.average ? 'has-data' : ''} /></div>
+                {chartData.map((day) => <div className="performance-bar-slot" key={day.date.toISOString()} title={chartMetric === 'speed' ? (day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')) : (day.count ? Math.round(day.accuracy) + '% · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions'))}>
+                  <div className="performance-bar-track"><span style={{ height: day.height + '%' }} className={day.count ? 'has-data' : ''} /></div>
                   {chartPeriod === 'week' ? <small>{day.date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' })}</small> : null}
                 </div>)}
               </div>
-              <div className="performance-legend"><span><i /> {language === 'ru' ? 'Средняя скорость по дням' : 'Daily average speed'}</span><span>{periodSessions.length} {language === 'ru' ? 'тренировок' : 'sessions'}</span></div>
+              <div className="performance-legend"><span><i /> {chartMetric === 'speed' ? (language === 'ru' ? 'Средняя скорость по дням' : 'Daily average speed') : (language === 'ru' ? 'Средняя точность по дням' : 'Daily average accuracy')}</span><span>{periodSessions.length} {language === 'ru' ? 'тренировок' : 'sessions'}</span></div>
             </section>
             <section className="panel history-panel">
               <div className="panel-heading">
