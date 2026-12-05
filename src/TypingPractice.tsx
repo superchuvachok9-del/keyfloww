@@ -164,6 +164,10 @@ export default function TypingPractice({ language, onBack }: Props) {
 
   const stopSession = () => {
     if (!running) return
+    if (startedAtRef.current !== null) {
+      const seconds = (Date.now() - startedAtRef.current) / 1000
+      setElapsed(mode === 'timed' ? Math.min(duration, seconds) : seconds)
+    }
     setRunning(false)
     setStopped(true)
     inputRef.current?.blur()
