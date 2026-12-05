@@ -79,6 +79,13 @@ export default function App() {
   const [achievementFilter, setAchievementFilter] = useState<'all' | 'unlocked' | 'locked'>('all')
 
   useEffect(() => {
+    if (!profileOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setProfileOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [profileOpen])
+
+  useEffect(() => {
     const refresh = () => setSessions(readSessions())
     window.addEventListener('keyflow-session-saved', refresh)
     window.addEventListener('storage', refresh)
@@ -140,7 +147,10 @@ export default function App() {
     const max = Math.max(1, ...days.map((day) => day.average))
     return days.map((day) => ({ ...day, height: day.average ? Math.max(8, day.average / max * 100) : 3 }))
   }, [sessions, chartDays])
-  const periodSessions = sessions.filter((session) => Date.now() - new Date(session.date).getTime() <= chartDays * 86400000)
+  const periodSessions = sessions.filter((session) => {
+    const age = Date.now() - new Date(session.date).getTime()
+    return Number.isFinite(age) && age >= 0 && age < chartDays * 86400000
+  })
   const periodAverage = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.wpm, 0) / periodSessions.length) : 0
   const averageAccuracy = sessions.length ? Math.round(sessions.reduce((sum, session) => sum + (Number(session.accuracy) || 0), 0) / sessions.length) : 0
   const totalPracticeSeconds = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0)
@@ -163,7 +173,7 @@ export default function App() {
   return (
     <div className="app-shell" data-theme={theme}>
       <aside className="sidebar">
-        <a className="brand" href="#" onClick={() => setSection('overview')}>
+        <a className="brand" href="#overview" onClick={(event) => { event.preventDefault(); setSection('overview'); setProfileOpen(false) }}>
           <span className="brand-mark"><Command size={19} strokeWidth={2.5} /></span>
           <span>keyflow<span className="brand-dot">.</span></span>
         </a>
@@ -186,12 +196,12 @@ export default function App() {
           <strong>{t.focusTitle}</strong>
           <p>{t.focusText}</p>
         </div>
-        <button className="profile-button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
+        <button className="profile-button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen} aria-controls="profile-popover">
           <div className="avatar">K</div>
           <div className="profile-copy"><strong>Keyboarder</strong><span>{t.beginner}</span></div>
           <MoreHorizontal size={19} className="muted-icon" />
         </button>
-        {profileOpen && <div className="profile-popover"><strong>Keyboarder</strong><span>{language === 'ru' ? 'Локальный профиль' : 'Local profile'}</span><p>{language === 'ru' ? 'Прогресс тренировок сохраняется на этом устройстве.' : 'Your practice progress is saved on this device.'}</p></div>}
+        {profileOpen && <div id="profile-popover" className="profile-popover" role="status"><strong>Keyboarder</strong><span>{language === 'ru' ? 'Локальный профиль' : 'Local profile'}</span><p>{language === 'ru' ? 'Прогресс тренировок сохраняется на этом устройстве.' : 'Your practice progress is saved on this device.'}</p></div>}
       </aside>
 
       <main className="main-content">
@@ -350,9 +360,9 @@ export default function App() {
             <div className="achievement-toolbar">
               <div><span className="section-kicker">{language === 'ru' ? 'НАГРАДЫ' : 'BADGES'}</span><strong>{language === 'ru' ? 'Твои достижения' : 'Your achievements'}</strong></div>
               <div className="achievement-filters">
-                <button className={achievementFilter === 'all' ? 'active' : ''} onClick={() => setAchievementFilter('all')}>{language === 'ru' ? 'Все' : 'All'}</button>
-                <button className={achievementFilter === 'unlocked' ? 'active' : ''} onClick={() => setAchievementFilter('unlocked')}>{language === 'ru' ? 'Открытые' : 'Unlocked'}</button>
-                <button className={achievementFilter === 'locked' ? 'active' : ''} onClick={() => setAchievementFilter('locked')}>{language === 'ru' ? 'Впереди' : 'Locked'}</button>
+                <button aria-pressed={achievementFilter === 'all'} className={achievementFilter === 'all' ? 'active' : ''} onClick={() => setAchievementFilter('all')}>{language === 'ru' ? 'Все' : 'All'}</button>
+                <button aria-pressed={achievementFilter === 'unlocked'} className={achievementFilter === 'unlocked' ? 'active' : ''} onClick={() => setAchievementFilter('unlocked')}>{language === 'ru' ? 'Открытые' : 'Unlocked'}</button>
+                <button aria-pressed={achievementFilter === 'locked'} className={achievementFilter === 'locked' ? 'active' : ''} onClick={() => setAchievementFilter('locked')}>{language === 'ru' ? 'Впереди' : 'Locked'}</button>
               </div>
             </div>
             <div className="achievement-grid">
@@ -387,7 +397,7 @@ function StatCard({ icon, label, value, suffix, detail, progress, tone }: {
 }) {
   return (
     <div className="stat-card">
-      <div className="stat-top"><span className={`stat-icon ${tone}`}>{icon}</span><span className="stat-label">{label}</span><MoreHorizontal size={17} className="muted-icon" /></div>
+      <div className="stat-top"><span className={`stat-icon ${tone}`}>{icon}</span><span className="stat-label">{label}</span></div>
       <div className="stat-value">{value}<span>{suffix}</span></div>
       {progress !== undefined ? <div className="mini-progress"><span style={{ width: `${progress}%` }} /></div> : <div className="stat-detail">{detail}</div>}
     </div>
