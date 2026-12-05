@@ -557,3 +557,67 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
     transition: none !important;
   }
 }
+
+
+/* Interaction consistency fixes */
+@media (hover: hover) and (pointer: fine) {
+  /* Keep the original tilt so the keys lift instead of snapping flat. */
+  .keycap:hover {
+    transform: translateY(-6px) rotate(-12deg) scale(1.045);
+  }
+
+  /* Preserve the decoration's original angle while adding a little depth. */
+  .welcome-decoration:hover .deco-core {
+    transform: rotate(-8deg) translateY(-3px) scale(1.045);
+  }
+
+  /* Unlocked achievements keep their accent color; locked ones use violet. */
+  .achievement-card:not(.is-unlocked):hover {
+    border-color: color-mix(in srgb,var(--violet) 38%,var(--border));
+    box-shadow: 0 12px 28px color-mix(in srgb,var(--violet) 8%,transparent);
+  }
+  .achievement-card.is-unlocked:hover {
+    border-color: color-mix(in srgb,var(--accent) 42%,var(--border));
+    box-shadow: 0 12px 28px color-mix(in srgb,var(--accent) 9%,transparent);
+  }
+
+  /* Keep hover and pressed transforms on the same visual path. */
+  .primary-button:active {
+    transform: translateY(-1px) scale(.98);
+  }
+  .icon-button:active,.reset-button:active,.practice-back:active {
+    transform: translateY(-1px) scale(.97);
+  }
+
+  .period-switch button,.achievement-filters button,
+  .sound-settings-button,.sound-popover-heading button,
+  .sound-pack-select,.sound-pack-delete,.sound-pack-preview,
+  .finish-button,.stop-button {
+    transition: transform .18s ease, color .18s ease, background-color .18s ease,
+      border-color .18s ease, box-shadow .18s ease;
+  }
+  .period-switch button:hover,.achievement-filters button:hover {
+    color: var(--text);
+  }
+  .sound-settings-button:active,.sound-popover-heading button:active,
+  .sound-pack-select:active,.sound-pack-delete:active,.sound-pack-preview:active,
+  .finish-button:active,.stop-button:active,
+  .period-switch button:active,.achievement-filters button:active {
+    transform: scale(.98);
+  }
+}
+
+/* The entrance animation must not compete with hover's transform. */
+.achievement-card {
+  animation: achievement-enter .32s ease both;
+}
+@keyframes achievement-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card {
+    animation: none !important;
+  }
+}
