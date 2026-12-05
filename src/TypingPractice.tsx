@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X, Play, Upload, Trash2, Music2 } from 'lucide-react'
 import { useAppStore, type Language, type SoundProfile } from './store'
-import { getActiveSoundPack, importSoundPack, loadSavedSoundPack, playCompletionSound, playTypingKeySound, removeSoundPack } from './features/audio/audio'
+import { activateSoundPack, getActiveSoundPack, importSoundPack, listSoundPacks, loadSavedSoundPack, playCompletionSound, playTypingKeySound, removeSoundPack, type SoundPackInfo } from './features/audio/audio'
 
 type Props = { language: Language; onBack: () => void }
 type Duration = 15 | 30 | 60
@@ -140,6 +140,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const [stopped, setStopped] = useState(false)
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false)
   const [soundPack, setSoundPack] = useState(getActiveSoundPack())
+  const [soundPacks, setSoundPacks] = useState<SoundPackInfo[]>([])
   const [soundPackBusy, setSoundPackBusy] = useState(false)
   const [soundPackError, setSoundPackError] = useState('')
   const soundPackInputRef = useRef<HTMLInputElement>(null)
@@ -152,7 +153,7 @@ export default function TypingPractice({ language, onBack }: Props) {
   const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
-  useEffect(() => { void loadSavedSoundPack().then(setSoundPack) }, [])
+  useEffect(() => { void Promise.all([loadSavedSoundPack(), listSoundPacks()]).then(([active, packs]) => { setSoundPack(active); setSoundPacks(packs) }) }, [])
 
   const passage = useMemo(() => passages[contentLanguage][passageOrder[passageIndex] % passages[contentLanguage].length], [contentLanguage, passageOrder, passageIndex])
 
@@ -351,10 +352,18 @@ export default function TypingPractice({ language, onBack }: Props) {
                 </label>
                 <div className="sound-pack-manager">
                   <div className="sound-pack-title"><Music2 size={13} /><span>{language === 'ru' ? 'ЗВУКОВОЙ ПАК' : 'SOUND PACK'}</span></div>
-                  {soundPack ? (
-                    <div className="sound-pack-active">
-                      <div><strong>{soundPack.name}</strong><small>{soundPack.author} · {soundPack.keys} {language === 'ru' ? 'клавиш' : 'keys'}</small></div>
-                      <button type="button" onClick={async () => { await removeSoundPack(); setSoundPack(null) }} title={t.removePack} aria-label={t.removePack}><Trash2 size={14} /></button>
+                  {soundPacks.length > 0 ? (
+                    <div className="sound-pack-library">
+                      {soundPacks.map(pack => (
+                        <div className={soundPack?.id === pack.id ? 'sound-pack-row active' : 'sound-pack-row'} key={pack.id}>
+                          <button type="button" className="sound-pack-select" onClick={async () => { const active = await activateSoundPack(pack.id); setSoundPack(active) }}>
+                            <span><strong>{pack.name}</strong><small>{pack.author}</small></span>
+                            {soundPack?.id === pack.id && <Check size={14} />}
+                          </button>
+                          <button type="button" className="sound-pack-delete" onClick={async () => { await removeSoundPack(pack.id); setSoundPack(await loadSavedSoundPack()); setSoundPacks(await listSoundPacks()) }} title={t.removePack} aria-label={t.removePack}><Trash2 size={13} /></button>
+                        </div>
+                      ))}
+                      {soundPack && <button type="button" className="sound-pack-preview" onClick={() => playTypingKeySound('KeyA', soundProfile, soundVolume)}><Volume2 size={13} /> {language === 'ru' ? 'Прослушать звук A' : 'Preview key A'}</button>}
                     </div>
                   ) : <p className="sound-pack-empty">{t.noPack}</p>}
                   <input ref={soundPackInputRef} className="sound-pack-file" type="file" accept=".zip,application/zip" onChange={async (event) => {
@@ -362,7 +371,7 @@ export default function TypingPractice({ language, onBack }: Props) {
                     if (!file) return
                     setSoundPackBusy(true)
                     setSoundPackError('')
-                    try { setSoundPack(await importSoundPack(file)) }
+                    try { const imported = await importSoundPack(file); setSoundPack(imported); setSoundPacks(await listSoundPacks()) }
                     catch (error) { setSoundPackError(error instanceof Error ? error.message : t.importError) }
                     finally { setSoundPackBusy(false); event.target.value = '' }
                   }} />
