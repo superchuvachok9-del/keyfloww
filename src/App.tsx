@@ -161,8 +161,63 @@ export default function App() {
     }
     return longest
   })()
-  const level = Math.min(10, Math.floor(sessions.length / 5) + 1)
-  const levelProgress = level === 10 ? 100 : (sessions.length % 5) * 20
+  // XP is derived from saved sessions, so progress survives reloads without a second storage system.
+  const sessionXp = sessions.reduce((sum, session) => (
+    sum + 10 + Math.min(20, Math.floor(session.duration / 60)) + (session.accuracy >= 95 ? 5 : 0)
+  ), 0)
+  const sessionsByDay = new Map<string, SessionRecord[]>()
+  sessions.forEach((session) => {
+    const date = new Date(session.date)
+    if (!Number.isFinite(date.getTime())) return
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+    sessionsByDay.set(key, [...(sessionsByDay.get(key) || []), session])
+  })
+  const dailyRewardFor = (daySessions: SessionRecord[]) => {
+    const seconds = daySessions.reduce((sum, session) => sum + session.duration, 0)
+    const hasAccuracyGoal = daySessions.some((session) => session.accuracy >= 95)
+    return (daySessions.length >= 1 ? 20 : 0) + (seconds >= 300 ? 25 : 0) + (hasAccuracyGoal ? 15 : 0)
+  }
+  const historicalDailyXp = [...sessionsByDay.values()].reduce((sum, daySessions) => sum + dailyRewardFor(daySessions), 0)
+  const totalXp = sessionXp + historicalDailyXp
+  const levelSize = 250
+  const level = Math.floor(totalXp / levelSize) + 1
+  const levelProgress = (totalXp % levelSize) / levelSize * 100
+  const xpToNextLevel = levelSize - (totalXp % levelSize)
+  const todaySeconds = todaySessions.reduce((sum, session) => sum + session.duration, 0)
+  const todayBestAccuracy = Math.max(0, ...todaySessions.map((session) => session.accuracy))
+  const dailyTasks = [
+    {
+      id: 'session',
+      title: language === 'ru' ? 'Заверши тренировку' : 'Complete a session',
+      description: language === 'ru' ? 'Одна завершённая тренировка за сегодня' : 'Finish one typing session today',
+      current: Math.min(1, todaySessions.length),
+      target: 1,
+      reward: 20,
+      completed: todaySessions.length >= 1,
+      progressLabel: `${Math.min(1, todaySessions.length)} / 1`,
+    },
+    {
+      id: 'minutes',
+      title: language === 'ru' ? 'Потренируйся 5 минут' : 'Practice for 5 minutes',
+      description: language === 'ru' ? 'Общее время печати за сегодня' : 'Total typing time today',
+      current: Math.min(300, todaySeconds),
+      target: 300,
+      reward: 25,
+      completed: todaySeconds >= 300,
+      progressLabel: `${Math.floor(Math.min(300, todaySeconds) / 60)}:${String(Math.floor(Math.min(300, todaySeconds) % 60)).padStart(2, '0')} / 5:00`,
+    },
+    {
+      id: 'accuracy',
+      title: language === 'ru' ? 'Добейся точности 95%' : 'Reach 95% accuracy',
+      description: language === 'ru' ? 'В любой одной тренировке за сегодня' : 'In any single session today',
+      current: Math.min(95, todayBestAccuracy),
+      target: 95,
+      reward: 15,
+      completed: todayBestAccuracy >= 95,
+      progressLabel: `${Math.min(95, Math.round(todayBestAccuracy))}% / 95%`,
+    },
+  ]
+  const todayBonusXp = dailyTasks.reduce((sum, task) => sum + (task.completed ? task.reward : 0), 0)
   const chartDays = chartPeriod === 'week' ? 7 : 30
   const chartData = useMemo(() => {
     const days = Array.from({ length: chartDays }, (_, index) => {
@@ -288,13 +343,29 @@ export default function App() {
                 <div className="chart-labels"><span>{chartPeriod === 'week' ? (language === 'ru' ? '7 ДНЕЙ НАЗАД' : '7 DAYS AGO') : (language === 'ru' ? '30 ДНЕЙ НАЗАД' : '30 DAYS AGO')}</span><span>{language === 'ru' ? 'СЕГОДНЯ' : 'TODAY'}</span></div>
               </section>
               <section className="panel progress-panel">
-                <div className="panel-heading"><div><span className="section-kicker">{t.level}</span><h3>{t.beginner}</h3></div><div className="level-icon"><Trophy size={18} /></div></div>
-                <div className="level-number"><strong>{String(level).padStart(2, '0')}</strong><span> / 10</span></div>
+                <div className="panel-heading"><div><span className="section-kicker">{t.level}</span><h3>{language === 'ru' ? 'Опыт' : 'Experience'}</h3></div><div className="level-icon"><Trophy size={18} /></div></div>
+                <div className="level-number"><strong>{String(level).padStart(2, '0')}</strong><span> {language === 'ru' ? 'уровень' : 'level'}</span></div>
                 <div className="level-progress"><span style={{ width: levelProgress + '%' }} /></div>
-                <p className="level-caption">{language === 'ru' ? 'Ещё ' + (5 - sessions.length % 5) + ' тренировок до следующего уровня' : (5 - sessions.length % 5) + ' sessions to the next level'}</p>
-                <div className="progress-footer"><span><Check size={14} /> {sessions.length} {t.sessions}</span><ArrowDownRight size={16} /></div>
+                <p className="level-caption">{language === 'ru' ? 'Ещё ' + xpToNextLevel + ' XP до следующего уровня' : xpToNextLevel + ' XP to the next level'}</p>
+                <div className="progress-footer"><span><Check size={14} /> {sessions.length} {t.sessions}</span><strong>{totalXp.toLocaleString()} XP</strong></div>
               </section>
             </div>
+            <section className="panel daily-challenges-panel">
+              <div className="panel-heading">
+                <div><span className="section-kicker">{language === 'ru' ? 'НА СЕГОДНЯ' : 'FOR TODAY'}</span><h3>{language === 'ru' ? 'Ежедневные задания' : 'Daily challenges'}</h3></div>
+                <div className="daily-xp-badge"><Sparkles size={14} /> +{todayBonusXp} XP</div>
+              </div>
+              <div className="daily-challenge-grid">
+                {dailyTasks.map((task) => (
+                  <article className={task.completed ? 'daily-task is-complete' : 'daily-task'} key={task.id}>
+                    <div className="daily-task-heading"><strong>{task.title}</strong><span>+{task.reward} XP</span></div>
+                    <p>{task.description}</p>
+                    <div className="daily-task-progress"><span style={{ width: Math.min(100, task.current / task.target * 100) + '%' }} /></div>
+                    <div className="daily-task-meta"><small>{task.progressLabel}</small>{task.completed && <span><Check size={12} /> {language === 'ru' ? 'Готово' : 'Done'}</span>}</div>
+                  </article>
+                ))}
+              </div>
+            </section>
             <div className="footer-note"><span>KEYFLOW</span><span>MADE FOR YOUR FLOW <span className="footer-star">✳</span></span></div>
           </motion.div>
         ) : section === 'statistics' ? (
