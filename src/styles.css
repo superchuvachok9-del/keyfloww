@@ -214,7 +214,7 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
 .typing-panel.is-running .typing-progress span {
   box-shadow: 0 0 12px color-mix(in srgb,var(--accent) 55%,transparent);
 }
-.char { display: inline; transition: color .12s ease, background-color .12s ease; }
+.char { display: inline-block; vertical-align: baseline; white-space: pre; transition: color .12s ease, background-color .12s ease; transform-origin: 50% 80%; }
 .char.correct { text-shadow: 0 0 12px color-mix(in srgb,var(--accent) 12%,transparent); }
 .char.incorrect { animation: typo-shake .22s ease-out; }
 @keyframes typo-shake {
