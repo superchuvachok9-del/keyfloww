@@ -350,3 +350,25 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
 .sound-pack-select svg { color:var(--accent); flex-shrink:0; }
 .sound-pack-delete { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--muted); cursor:pointer; }
 .sound-pack-preview { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--muted); padding:7px; font-size:9px; cursor:pointer; }
+
+/* Statistics page */
+.history-panel { margin-top: 16px; min-height: 250px; }
+.history-count { color:var(--muted); font:10px 'DM Mono',monospace; }
+.history-table-wrap { width:100%; overflow-x:auto; margin-top:18px; }
+.history-table { width:100%; border-collapse:collapse; text-align:left; white-space:nowrap; }
+.history-table th { padding:0 12px 11px; color:var(--subtle); font:9px 'DM Mono',monospace; letter-spacing:.7px; }
+.history-table td { padding:13px 12px; border-top:1px solid var(--border); color:var(--muted); font-size:11px; }
+.history-table th:first-child,.history-table td:first-child { padding-left:0; }
+.history-table th:last-child,.history-table td:last-child { padding-right:0; }
+.history-table tbody tr:hover { background:color-mix(in srgb,var(--surface-3) 55%,transparent); }
+.history-wpm { color:var(--text)!important; font:700 13px Manrope,sans-serif!important; }
+.history-language { display:inline-grid; place-items:center; min-width:27px; padding:4px 5px; border:1px solid var(--border); border-radius:5px; color:var(--accent); font:9px 'DM Mono',monospace; }
+.history-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:38px 16px 25px; }
+.history-empty .empty-icon { width:54px; height:54px; margin-bottom:15px; border-radius:16px; }
+.history-empty strong { color:var(--text); font:700 15px Manrope,sans-serif; }
+.history-empty p { max-width:330px; margin:7px 0 17px; color:var(--muted); font-size:11px; line-height:1.55; }
+.history-empty .primary-button { padding:10px 14px; font-size:11px; }
+@media (max-width:650px) {
+  .history-panel { padding:15px 13px; }
+  .history-table th,.history-table td { padding-left:8px; padding-right:8px; }
+}
