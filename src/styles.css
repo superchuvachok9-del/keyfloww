@@ -258,3 +258,65 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .practice-preferences { gap:8px; }
   .volume-control { width:100%; }
 }
+
+
+/* Cleaner practice toolbar and dedicated sound settings */
+.practice-controls {
+  align-items: flex-start;
+  gap: 18px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb,var(--surface) 78%,transparent);
+}
+.session-options { flex: 1; min-width: 0; gap: 14px 20px; }
+.practice-preferences { margin: 0; gap: 12px; }
+.preference-select { gap: 9px; }
+.preference-select > span { white-space: nowrap; }
+.sound-settings-wrap { position: relative; }
+.sound-settings-button {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); color: var(--muted);
+  padding: 8px 11px; font-size: 10px; cursor: pointer;
+}
+.sound-settings-button:hover,.sound-settings-button.active {
+  color: var(--text); border-color: color-mix(in srgb,var(--accent) 42%,var(--border));
+}
+.sound-state { padding: 2px 5px; border-radius: 4px; background: var(--surface-3); color: var(--subtle); font: 8px 'DM Mono',monospace; }
+.sound-state.on { color: var(--accent); background: color-mix(in srgb,var(--accent) 10%,var(--surface)); }
+.sound-settings-popover {
+  position: absolute; z-index: 20; top: calc(100% + 9px); left: 0;
+  width: 238px; padding: 14px; display: grid; gap: 14px;
+  border: 1px solid var(--border); border-radius: 11px;
+  background: var(--surface); box-shadow: 0 16px 42px #00000035;
+  animation: profile-in .16s ease-out;
+}
+.sound-popover-heading { display:flex; align-items:center; justify-content:space-between; color:var(--text); font:600 12px Manrope,sans-serif; }
+.sound-popover-heading button { display:grid; place-items:center; width:25px; height:25px; border:0; border-radius:6px; background:var(--surface-3); color:var(--muted); cursor:pointer; }
+.sound-field { display:grid; gap:7px; color:var(--subtle); font:9px 'DM Mono',monospace; letter-spacing:.6px; }
+.sound-field select { width:100%; border:1px solid var(--border); border-radius:7px; background:var(--surface-3); color:var(--text); padding:8px; font:11px 'DM Sans',sans-serif; letter-spacing:0; }
+.sound-field input { width:100%; accent-color:var(--accent); }
+.sound-field :disabled { opacity:.45; }
+.stop-button {
+  display:inline-flex; align-items:center; gap:7px;
+  border:1px solid color-mix(in srgb,#ff817b 40%,var(--border));
+  border-radius:8px; background:color-mix(in srgb,#ff817b 8%,var(--surface));
+  color:#ff918b; padding:8px 11px; font-size:11px; cursor:pointer;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.stop-button:hover { background:color-mix(in srgb,#ff817b 15%,var(--surface)); border-color:#ff817b; }
+.stopped-card {
+  margin-top:14px; padding:15px 17px; display:flex; align-items:center; justify-content:space-between; gap:14px;
+  border:1px solid var(--border); border-radius:11px; background:var(--surface);
+}
+.stopped-card strong { display:block; color:var(--text); font:700 13px Manrope,sans-serif; }
+.stopped-card p { margin:4px 0 0; color:var(--muted); font-size:10px; }
+@media(max-width:750px) {
+  .practice-controls { flex-direction:column; padding:12px; }
+  .session-options { width:100%; }
+  .practice-preferences { width:100%; justify-content:space-between; }
+  .sound-settings-popover { left:auto; right:0; }
+  .practice-actions { width:100%; justify-content:flex-end; }
+  .stopped-card { align-items:flex-start; flex-direction:column; }
+}
