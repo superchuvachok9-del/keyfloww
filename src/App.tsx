@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check, Clock3,
+  Activity, ArrowDownRight, ArrowRight, Award, Check, Clock3,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
   Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
   Trophy, Zap, Lock,
@@ -12,7 +12,7 @@ import TypingPractice from './TypingPractice'
 
 const content = {
   ru: {
-    nav: 'МЕНЮ', overview: 'Обзор', practice: 'Практика', learn: 'Обучение',
+    nav: 'МЕНЮ', overview: 'Обзор', practice: 'Практика',
     statistics: 'Статистика', achievements: 'Достижения', today: 'СЕГОДНЯ',
     greeting: 'Каждое нажатие —', greetingAccent: 'ближе к мастерству.',
     subtitle: 'Найди свой ритм. Остальное придёт с практикой.',
@@ -28,7 +28,7 @@ const content = {
     words: 'слов в минуту', avg: 'Среднее за 7 дней',
   },
   en: {
-    nav: 'MENU', overview: 'Overview', practice: 'Practice', learn: 'Learn',
+    nav: 'MENU', overview: 'Overview', practice: 'Practice',
     statistics: 'Statistics', achievements: 'Achievements', today: 'TODAY',
     greeting: 'Every keystroke brings you', greetingAccent: 'closer to mastery.',
     subtitle: 'Find your rhythm. The rest comes with practice.',
@@ -48,7 +48,6 @@ const content = {
 const navItems = [
   { id: 'overview', icon: LayoutDashboard, key: 'overview' },
   { id: 'practice', icon: Keyboard, key: 'practice' },
-  { id: 'learn', icon: BookOpen, key: 'learn' },
   { id: 'statistics', icon: Activity, key: 'statistics' },
   { id: 'achievements', icon: Trophy, key: 'achievements' },
 ] as const
@@ -77,6 +76,7 @@ export default function App() {
 
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
   const [sessions, setSessions] = useState<SessionRecord[]>(readSessions)
+  const [achievementFilter, setAchievementFilter] = useState<'all' | 'unlocked' | 'locked'>('all')
 
   useEffect(() => {
     const refresh = () => setSessions(readSessions())
@@ -135,7 +135,7 @@ export default function App() {
       date.setDate(date.getDate() - (chartDays - index - 1))
       const matches = sessions.filter((session) => sameDay(new Date(session.date), date))
       const average = matches.length ? matches.reduce((sum, session) => sum + session.wpm, 0) / matches.length : 0
-      return { average, count: matches.length }
+      return { average, count: matches.length, date }
     })
     const max = Math.max(1, ...days.map((day) => day.average))
     return days.map((day) => ({ ...day, height: day.average ? Math.max(8, day.average / max * 100) : 3 }))
@@ -147,32 +147,6 @@ export default function App() {
   const totalPracticeMinutes = Math.floor(totalPracticeSeconds / 60)
 
   const totalCharacters = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.characters) || 0), 0)
-  const completedLessonsStorageKey = 'keyflow-completed-lessons'
-  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
-    try {
-      const value: unknown = JSON.parse(window.localStorage.getItem(completedLessonsStorageKey) || '[]')
-      return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
-    } catch { return [] }
-  })
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
-  const [drillInput, setDrillInput] = useState('')
-  const [drillErrors, setDrillErrors] = useState(0)
-  const markLessonComplete = (id: string) => {
-    setCompletedLessons((current) => {
-      if (current.includes(id)) return current
-      const next = [...current, id]
-      try { window.localStorage.setItem(completedLessonsStorageKey, JSON.stringify(next)) } catch { /* Keep progress for this session. */ }
-      return next
-    })
-  }
-  const learningLessons = [
-    { id: 'home-row', exercise: practiceLanguage === 'ru' ? 'аа фф ыы вв оо лл дд жж фыва олдж фыва олдж' : 'aa ff ss dd jj kk ll aa ss dd jj kk ll', level: '01', title: language === 'ru' ? 'Домашний ряд' : 'Home row', keys: practiceLanguage === 'ru' ? 'Ф Ы В А О Л Д Ж' : 'A S D F J K L ;', time: '5 min', description: language === 'ru' ? 'Поставь пальцы на базовые клавиши и научись возвращать их в исходное положение.' : 'Place your fingers on the home keys and learn to return to the starting position.', tip: language === 'ru' ? 'Не смотри на клавиатуру. Почувствуй небольшие выступы на клавишах Ф и Ж.' : 'Keep your eyes off the keyboard. Feel the small bumps on F and J.' },
-    { id: 'top-row', exercise: practiceLanguage === 'ru' ? 'йц ук ен гш щз хх йцуке нгшщз йцукенгшщз' : 'qw er ty ui op qwer tyui op qwertyuiop', level: '02', title: language === 'ru' ? 'Верхний ряд' : 'Top row', keys: practiceLanguage === 'ru' ? 'Й Ц У К Е Н Г Ш Щ З Х' : 'Q W E R T Y U I O P', time: '7 min', description: language === 'ru' ? 'Освой движение пальцев вверх, не теряя опору на домашнем ряду.' : 'Learn the upward finger movement without losing your home-row position.', tip: language === 'ru' ? 'Возвращай каждый палец на домашнюю клавишу после нажатия.' : 'Return each finger to its home key after every press.' },
-    { id: 'bottom-row', exercise: practiceLanguage === 'ru' ? 'яч см ит ьб юю ячсмит ьбю ячсмитбю' : 'zx cv bn nm zx cv bn zxcvbnm', level: '03', title: language === 'ru' ? 'Нижний ряд' : 'Bottom row', keys: practiceLanguage === 'ru' ? 'Я Ч С М И Т Ь Б Ю' : 'Z X C V B N M', time: '7 min', description: language === 'ru' ? 'Добавь нижний ряд и научись точно опускать пальцы.' : 'Add the bottom row and build accuracy with downward reaches.', tip: language === 'ru' ? 'Двигай пальцами, а не всей кистью. Не торопись.' : 'Move your fingers, not your whole hand. Take your time.' },
-    { id: 'shift', exercise: practiceLanguage === 'ru' ? 'Фыва Олдж Йцук Енгш Щзхъ Ячсм Итбю' : 'Asdf Jkl Qwer Tyui Zxcv Bnm', level: '04', title: language === 'ru' ? 'Заглавные буквы' : 'Capital letters', keys: 'Shift + буква', time: '5 min', description: language === 'ru' ? 'Научись нажимать Shift противоположной рукой.' : 'Practice using Shift with the opposite hand from the letter.', tip: language === 'ru' ? 'Для заглавной буквы используй Shift другой рукой, чтобы не ломать ритм.' : 'Use the opposite hand for Shift to keep your rhythm balanced.' },
-    { id: 'punctuation', exercise: practiceLanguage === 'ru' ? '12345, 67890. Привет! Как дела? Да, хорошо.' : '12345, 67890. Hello! How are you? Fine, thanks.', level: '05', title: language === 'ru' ? 'Знаки и цифры' : 'Punctuation and numbers', keys: '.,!? 12345', time: '8 min', description: language === 'ru' ? 'Добавь в навык цифры, знаки препинания и специальные символы.' : 'Bring numbers, punctuation, and common symbols into your muscle memory.', tip: language === 'ru' ? 'Сначала добейся точности, затем постепенно увеличивай темп.' : 'Build accuracy first, then gradually increase your pace.' },
-    { id: 'flow', exercise: practiceLanguage === 'ru' ? 'Точность приходит с практикой. Печатай спокойно и ровно.' : 'Accuracy grows with practice. Type calmly and keep a steady rhythm.', level: '06', title: language === 'ru' ? 'Ритм и скорость' : 'Rhythm and speed', keys: 'Все клавиши', time: '10 min', description: language === 'ru' ? 'Соедини знакомые движения в ровный поток без лишнего напряжения.' : 'Combine familiar movements into a steady flow without unnecessary tension.', tip: language === 'ru' ? 'Сохраняй одинаковый ритм. Не ускоряйся ценой ошибок.' : 'Keep a steady rhythm. Do not trade accuracy for speed.' },
-  ]
   const achievementItems = [
     { id: 'first-session', icon: <Play size={18} />, title: language === 'ru' ? 'Первый шаг' : 'First steps', description: language === 'ru' ? 'Заверши первую тренировку' : 'Complete your first session', current: sessions.length, target: 1, unlocked: sessions.length >= 1 },
     { id: 'ten-sessions', icon: <Keyboard size={18} />, title: language === 'ru' ? 'Входишь в ритм' : 'Finding your rhythm', description: language === 'ru' ? 'Заверши 10 тренировок' : 'Complete 10 sessions', current: sessions.length, target: 10, unlocked: sessions.length >= 10 },
@@ -299,6 +273,23 @@ export default function App() {
               <StatCard icon={<Target size={17} />} label={language === 'ru' ? 'СРЕДНЯЯ ТОЧНОСТЬ' : 'AVERAGE ACCURACY'} value={String(averageAccuracy)} suffix="%" detail={language === 'ru' ? 'По всем тренировкам' : 'Across all sessions'} tone="orange" />
               <StatCard icon={<Clock3 size={17} />} label={language === 'ru' ? 'ВРЕМЯ ПЕЧАТИ' : 'TIME TYPED'} value={String(totalPracticeMinutes)} suffix={language === 'ru' ? ' мин' : ' min'} detail={language === 'ru' ? 'Суммарное время' : 'Total practice time'} tone="lime" />
             </div>
+            <section className="panel performance-panel">
+              <div className="panel-heading">
+                <div><span className="section-kicker">{language === 'ru' ? 'ДИНАМИКА' : 'PERFORMANCE'}</span><h3>{language === 'ru' ? 'Скорость печати' : 'Typing speed'}</h3></div>
+                <div className="period-switch">
+                  <button className={chartPeriod === 'week' ? 'active' : ''} onClick={() => setChartPeriod('week')}>{language === 'ru' ? '7 дней' : '7 days'}</button>
+                  <button className={chartPeriod === 'month' ? 'active' : ''} onClick={() => setChartPeriod('month')}>{language === 'ru' ? '30 дней' : '30 days'}</button>
+                </div>
+              </div>
+              <div className="performance-summary"><strong>{periodAverage}</strong><span>WPM</span><small>{language === 'ru' ? 'средняя скорость за период' : 'average speed for this period'}</small></div>
+              <div className={chartPeriod === 'month' ? 'performance-bars month-bars' : 'performance-bars'}>
+                {chartData.map((day, index) => <div className="performance-bar-slot" key={day.date.toISOString()} title={day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')}>
+                  <div className="performance-bar-track"><span style={{ height: day.height + '%' }} className={day.average ? 'has-data' : ''} /></div>
+                  {chartPeriod === 'week' ? <small>{day.date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' })}</small> : null}
+                </div>)}
+              </div>
+              <div className="performance-legend"><span><i /> {language === 'ru' ? 'Средняя скорость по дням' : 'Daily average speed'}</span><span>{periodSessions.length} {language === 'ru' ? 'тренировок' : 'sessions'}</span></div>
+            </section>
             <section className="panel history-panel">
               <div className="panel-heading">
                 <div><span className="section-kicker">{language === 'ru' ? 'ЖУРНАЛ' : 'ACTIVITY LOG'}</span><h3>{language === 'ru' ? 'Последние тренировки' : 'Recent sessions'}</h3></div>
@@ -342,69 +333,6 @@ export default function App() {
               )}
             </section>
           </motion.div>
-        ) : section === 'learn' ? (
-          <motion.div className="page-content learning-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="welcome-row">
-              <div>
-                <div className="eyebrow"><span className="status-dot" /> {language === 'ru' ? 'ПУТЬ К СЛЕПОЙ ПЕЧАТИ' : 'TOUCH TYPING ROADMAP'}</div>
-                <h1>{language === 'ru' ? 'Учись по шагам.' : 'Learn one step at a time.'}</h1>
-                <p className="welcome-subtitle">{language === 'ru' ? 'Короткие уроки, правильная техника и устойчивый прогресс.' : 'Short lessons, good technique, and steady progress.'}</p>
-              </div>
-            </div>
-            <section className="learning-intro panel">
-              <div className="learning-intro-icon"><BookOpen size={22} /></div>
-              <div><span className="section-kicker">{language === 'ru' ? 'ТВОЙ МАРШРУТ' : 'YOUR LEARNING PATH'}</span><h2>{language === 'ru' ? 'От первых клавиш до уверенного ритма' : 'From your first keys to a confident rhythm'}</h2><p>{language === 'ru' ? 'Выполняй короткие упражнения. Урок засчитывается после точного ввода текста с точностью не ниже 90%.' : 'Complete short typing drills. A lesson is passed after entering the text with at least 90% accuracy.'}</p><label className="lesson-language-control"><span>{language === 'ru' ? 'ЯЗЫК УПРАЖНЕНИЙ' : 'PRACTICE LANGUAGE'}</span><select value={practiceLanguage} onChange={(event) => { setPracticeLanguage(event.target.value as 'ru' | 'en'); setActiveLessonId(null); setDrillInput(''); setDrillErrors(0) }}><option value="ru">Русский</option><option value="en">English</option></select></label></div>
-              <div className="learning-progress"><strong>{completedLessons.length}/{learningLessons.length}</strong><span>{language === 'ru' ? 'уроков' : 'lessons'}</span><div><i style={{ width: (completedLessons.length / learningLessons.length * 100) + '%' }} /></div></div>
-            </section>
-            {activeLessonId && (() => {
-              const activeLesson = learningLessons.find((lesson) => lesson.id === activeLessonId)
-              if (!activeLesson) return null
-              const completed = drillInput === activeLesson.exercise
-              return <section className="lesson-drill panel">
-                <div className="lesson-drill-heading">
-                  <div><span className="section-kicker">{language === 'ru' ? 'ПРАКТИЧЕСКОЕ УПРАЖНЕНИЕ' : 'TYPING EXERCISE'}</span><h2>{activeLesson.title}</h2></div>
-                  <button className="subtle-button" onClick={() => { setActiveLessonId(null); setDrillInput(''); setDrillErrors(0) }}>{language === 'ru' ? 'Закрыть' : 'Close'} <ChevronRight size={14} /></button>
-                </div>
-                <p className="lesson-drill-description">{language === 'ru' ? 'Напечатай текст ниже. Можно исправлять ошибки клавишей Backspace. Вставка текста отключена.' : 'Type the text below. You can correct mistakes with Backspace. Pasting is disabled.'}</p>
-                <div className="lesson-drill-target" aria-label={language === 'ru' ? 'Текст для ввода' : 'Text to type'}>
-                  {[...activeLesson.exercise].map((char, index) => <span key={index} className={index < drillInput.length ? (drillInput[index] === char ? 'drill-char correct' : 'drill-char incorrect') : index === drillInput.length ? 'drill-char current' : 'drill-char'}>{char === ' ' ? '\u00a0' : char}</span>)}
-                </div>
-                <textarea className="lesson-drill-input" value={drillInput} onChange={(event) => {
-                  const next = event.target.value.slice(0, activeLesson.exercise.length)
-                  if (next.length > drillInput.length && next.startsWith(drillInput)) {
-                    const added = next.slice(drillInput.length)
-                    const start = drillInput.length
-                    setDrillErrors((count) => count + [...added].filter((char, offset) => char !== activeLesson.exercise[start + offset]).length)
-                  }
-                  setDrillInput(next)
-                  if (next === activeLesson.exercise) {
-                    const totalAttempts = activeLesson.exercise.length + drillErrors
-                    const finalAccuracy = Math.round(activeLesson.exercise.length / Math.max(1, totalAttempts) * 100)
-                    if (finalAccuracy >= 90) markLessonComplete(activeLesson.id)
-                  }
-                }} onPaste={(event) => event.preventDefault()} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End') event.preventDefault() }} onClick={(event) => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)} placeholder={language === 'ru' ? 'Начни печатать здесь...' : 'Start typing here...'} rows={3} autoFocus />
-                <div className="lesson-drill-footer">
-                  <div className="lesson-drill-metrics"><span>{Math.min(drillInput.length, activeLesson.exercise.length)} / {activeLesson.exercise.length} {language === 'ru' ? 'символов' : 'characters'}</span><span>{language === 'ru' ? 'Ошибки' : 'Errors'}: {drillErrors}</span><span>{language === 'ru' ? 'Точность' : 'Accuracy'}: {Math.round(Math.max(0, drillInput.length - [...drillInput].filter((char, index) => char !== activeLesson.exercise[index]).length) / Math.max(1, drillInput.length + drillErrors) * 100)}%</span></div>
-                  {completed && completedLessons.includes(activeLesson.id) ? <strong className="lesson-drill-success"><Check size={16} /> {language === 'ru' ? 'Урок успешно пройден!' : 'Lesson completed!'}</strong> : completed ? <strong className="lesson-drill-warning">{language === 'ru' ? 'Точность ниже 90%. Начни заново и попробуй ещё раз.' : 'Accuracy is below 90%. Restart and try again.'}</strong> : null}
-                  <button className="lesson-action" onClick={() => { setDrillInput(''); setDrillErrors(0) }}>{language === 'ru' ? 'Начать заново' : 'Restart exercise'}</button>
-                </div>
-              </section>
-            })()}
-            <div className="lesson-grid">
-              {learningLessons.map((lesson, index) => {
-                const done = completedLessons.includes(lesson.id)
-                const available = index === 0 || completedLessons.includes(learningLessons[index - 1].id)
-                return <article className={`lesson-card ${done ? 'is-done' : ''} ${!available ? 'is-locked' : ''}`} key={lesson.id}>
-                  <div className="lesson-card-top"><span className="lesson-number">{lesson.level}</span><span className="lesson-time">{lesson.time}</span>{done && <Check size={16} className="lesson-check" />}</div>
-                  <h3>{lesson.title}</h3><p>{lesson.description}</p>
-                  <div className="lesson-keys">{lesson.keys}</div>
-                  <div className="lesson-tip"><Sparkles size={14} /><span>{lesson.tip}</span></div>
-                  <button className={done ? 'lesson-action completed' : 'lesson-action'} disabled={!available || done} onClick={() => { setActiveLessonId(lesson.id); setDrillInput(''); setDrillErrors(0) }}>{done ? (language === 'ru' ? 'Урок пройден' : 'Completed') : !available ? (language === 'ru' ? 'Сначала предыдущий урок' : 'Complete the previous lesson first') : activeLessonId === lesson.id ? (language === 'ru' ? 'Упражнение открыто' : 'Exercise open') : (language === 'ru' ? 'Начать упражнение' : 'Start exercise')}</button>
-                </article>
-              })}
-            </div>
-            <div className="learning-footer panel"><div><strong>{language === 'ru' ? 'Закрепи навык на практике' : 'Reinforce what you learned'}</strong><p>{language === 'ru' ? 'После урока потренируйся в KEYFLOW и следи за точностью.' : 'After a lesson, practice in KEYFLOW and keep an eye on accuracy.'}</p></div><button className="primary-button" onClick={() => setSection('practice')}><Play size={15} fill="currentColor" /> {t.start}<ArrowRight size={15} /></button></div>
-          </motion.div>
         ) : section === 'achievements' ? (
           <motion.div className="page-content achievements-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
             <div className="welcome-row">
@@ -414,10 +342,22 @@ export default function App() {
                 <p className="welcome-subtitle">{language === 'ru' ? 'Награды открываются автоматически по мере твоего прогресса.' : 'Earn achievements automatically as you make progress.'}</p>
               </div>
             </div>
-            <div className="achievement-summary panel"><div className="achievement-summary-icon"><Trophy size={23} /></div><div><strong>{achievementItems.filter((item) => item.unlocked).length} / {achievementItems.length}</strong><span>{language === 'ru' ? 'достижений открыто' : 'achievements unlocked'}</span></div><div className="achievement-summary-progress"><i style={{ width: (achievementItems.filter((item) => item.unlocked).length / achievementItems.length * 100) + '%' }} /></div></div>
+            <section className="achievement-hero">
+              <div className="achievement-hero-orbit"><Trophy size={42} /></div>
+              <div className="achievement-hero-copy"><span className="section-kicker">{language === 'ru' ? 'ТВОЯ КОЛЛЕКЦИЯ' : 'YOUR COLLECTION'}</span><h2>{language === 'ru' ? 'Маленькие победы. Большой прогресс.' : 'Small wins. Serious progress.'}</h2><p>{language === 'ru' ? 'Каждая награда отражает навык, который ты уже прокачал.' : 'Every badge marks a skill you have worked to build.'}</p></div>
+              <div className="achievement-hero-score"><strong>{achievementItems.filter((item) => item.unlocked).length}<span>/{achievementItems.length}</span></strong><small>{language === 'ru' ? 'ОТКРЫТО' : 'UNLOCKED'}</small><div className="achievement-summary-progress"><i style={{ width: (achievementItems.filter((item) => item.unlocked).length / achievementItems.length * 100) + '%' }} /></div></div>
+            </section>
+            <div className="achievement-toolbar">
+              <div><span className="section-kicker">{language === 'ru' ? 'НАГРАДЫ' : 'BADGES'}</span><strong>{language === 'ru' ? 'Твои достижения' : 'Your achievements'}</strong></div>
+              <div className="achievement-filters">
+                <button className={achievementFilter === 'all' ? 'active' : ''} onClick={() => setAchievementFilter('all')}>{language === 'ru' ? 'Все' : 'All'}</button>
+                <button className={achievementFilter === 'unlocked' ? 'active' : ''} onClick={() => setAchievementFilter('unlocked')}>{language === 'ru' ? 'Открытые' : 'Unlocked'}</button>
+                <button className={achievementFilter === 'locked' ? 'active' : ''} onClick={() => setAchievementFilter('locked')}>{language === 'ru' ? 'Впереди' : 'Locked'}</button>
+              </div>
+            </div>
             <div className="achievement-grid">
-              {achievementItems.map((item) => <article className={`achievement-card ${item.unlocked ? 'is-unlocked' : ''}`} key={item.id}>
-                <div className="achievement-icon">{item.icon}</div><div className="achievement-copy"><h3>{item.title}</h3><p>{item.description}</p><div className="achievement-progress"><span style={{ width: Math.min(100, item.current / item.target * 100) + '%' }} /></div><small>{item.id === 'five-hours' ? Math.floor(item.current / 60) + ' / 300 ' + (language === 'ru' ? 'мин' : 'min') : Math.min(item.current, item.target).toLocaleString()} / {item.target.toLocaleString()}</small></div>
+              {achievementItems.filter((item) => achievementFilter === 'all' || (achievementFilter === 'unlocked' ? item.unlocked : !item.unlocked)).map((item, index) => <article className={`achievement-card ${item.unlocked ? 'is-unlocked' : ''}`} key={item.id} style={{ animationDelay: (index * 45) + 'ms' }}>
+                <div className="achievement-icon">{item.icon}</div><div className="achievement-copy"><div className="achievement-card-kicker">{item.unlocked ? (language === 'ru' ? 'ПОЛУЧЕНО' : 'UNLOCKED') : (language === 'ru' ? 'СЛЕДУЮЩАЯ ЦЕЛЬ' : 'NEXT MILESTONE')}</div><h3>{item.title}</h3><p>{item.description}</p><div className="achievement-progress"><span style={{ width: Math.min(100, item.current / item.target * 100) + '%' }} /></div><small>{item.id === 'five-hours' ? Math.floor(item.current / 60) + ' / 300 ' + (language === 'ru' ? 'мин' : 'min') : Math.min(item.current, item.target).toLocaleString()} / {item.target.toLocaleString()}</small></div>
                 <span className="achievement-status">{item.unlocked ? <Check size={16} /> : <Lock size={15} />}</span>
               </article>)}
             </div>
