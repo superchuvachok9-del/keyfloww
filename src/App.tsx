@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import {
   Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
   Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
-  TrendingUp, Trophy, Zap,
+  Trophy, Zap,
 } from 'lucide-react'
 import { useAppStore, type Section } from './store'
 import TypingPractice from './TypingPractice'
@@ -53,14 +53,72 @@ const navItems = [
   { id: 'achievements', icon: Trophy, key: 'achievements' },
 ] as const
 
-const chartBars = [28, 42, 34, 57, 46, 68, 51, 74, 59, 83, 64, 92, 70, 78, 55, 88, 67, 96, 73, 84, 62, 91, 77, 100, 68, 86, 74, 94]
+
+type SessionRecord = { date: string; language: 'ru' | 'en'; duration: number; wpm: number; accuracy: number; errors: number; characters: number }
+
+function readSessions(): SessionRecord[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem('keyflow-sessions') || '[]')
+    return Array.isArray(value) ? value.filter((item) => item && typeof item.date === 'string' && typeof item.wpm === 'number' && typeof item.duration === 'number') : []
+  } catch {
+    return []
+  }
+}
+
+function sameDay(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+}
 
 export default function App() {
   const { theme, toggleTheme, language, setLanguage, section, setSection } = useAppStore()
   const t = content[language]
   const activeTitle = t[section]
   const [profileOpen, setProfileOpen] = useState(false)
+
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
+  const [sessions, setSessions] = useState<SessionRecord[]>(readSessions)
+
+  useEffect(() => {
+    const refresh = () => setSessions(readSessions())
+    window.addEventListener('keyflow-session-saved', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('keyflow-session-saved', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
+
+  const todaySessions = sessions.filter((session) => sameDay(new Date(session.date), new Date()))
+  const todayMinutes = Math.floor(todaySessions.reduce((sum, session) => sum + session.duration, 0) / 60)
+  const bestWpm = sessions.reduce((best, session) => Math.max(best, session.wpm), 0)
+  const activeDays = new Set(sessions.map((session) => new Date(session.date).toDateString()))
+  const streak = (() => {
+    const cursor = new Date()
+    if (!activeDays.has(cursor.toDateString())) cursor.setDate(cursor.getDate() - 1)
+    let count = 0
+    while (activeDays.has(cursor.toDateString())) {
+      count++
+      cursor.setDate(cursor.getDate() - 1)
+    }
+    return count
+  })()
+  const level = Math.min(10, Math.floor(sessions.length / 5) + 1)
+  const levelProgress = level === 10 ? 100 : (sessions.length % 5) * 20
+  const chartDays = chartPeriod === 'week' ? 7 : 30
+  const chartData = useMemo(() => {
+    const days = Array.from({ length: chartDays }, (_, index) => {
+      const date = new Date()
+      date.setHours(0, 0, 0, 0)
+      date.setDate(date.getDate() - (chartDays - index - 1))
+      const matches = sessions.filter((session) => sameDay(new Date(session.date), date))
+      const average = matches.length ? matches.reduce((sum, session) => sum + session.wpm, 0) / matches.length : 0
+      return { average, count: matches.length }
+    })
+    const max = Math.max(1, ...days.map((day) => day.average))
+    return days.map((day) => ({ ...day, height: day.average ? Math.max(8, day.average / max * 100) : 3 }))
+  }, [sessions, chartDays])
+  const periodSessions = sessions.filter((session) => Date.now() - new Date(session.date).getTime() <= chartDays * 86400000)
+  const periodAverage = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.wpm, 0) / periodSessions.length) : 0
 
   return (
     <div className="app-shell" data-theme={theme}>
@@ -138,24 +196,24 @@ export default function App() {
             </section>
 
             <div className="stats-grid">
-              <StatCard icon={<Target size={17} />} label={t.daily} value="8" suffix={` / 15 ${t.minutes}`} progress={53} tone="lime" />
-              <StatCard icon={<Flame size={17} />} label={t.streak} value="4" suffix={language === 'ru' ? ' дня' : ' days'} detail={language === 'ru' ? 'Так держать!' : 'Keep it up!'} tone="orange" />
-              <StatCard icon={<Award size={17} />} label={t.best} value="52" suffix=" WPM" detail={language === 'ru' ? 'На этой неделе' : 'This week'} tone="violet" />
+              <StatCard icon={<Target size={17} />} label={t.daily} value={String(todayMinutes)} suffix={` / 15 ${t.minutes}`} progress={Math.min(100, todayMinutes / 15 * 100)} tone="lime" />
+              <StatCard icon={<Flame size={17} />} label={t.streak} value={String(streak)} suffix={language === 'ru' ? ' дн.' : ' days'} detail={language === 'ru' ? 'Активных дней подряд' : 'Active days in a row'} tone="orange" />
+              <StatCard icon={<Award size={17} />} label={t.best} value={String(bestWpm)} suffix=" WPM" detail={sessions.length ? (language === 'ru' ? 'Лучший результат' : 'Personal record') : (language === 'ru' ? 'Пока нет тренировок' : 'No sessions yet')} tone="violet" />
             </div>
 
             <div className="lower-grid">
               <section className="panel activity-panel">
                 <div className="panel-heading"><div><span className="section-kicker">{t.week}</span><h3>{t.activity}</h3></div><button className="subtle-button" onClick={() => setChartPeriod((period) => period === 'week' ? 'month' : 'week')}>{chartPeriod === 'week' ? (language === 'ru' ? 'Последние 7 дней' : 'Last 7 days') : (language === 'ru' ? 'Последние 30 дней' : 'Last 30 days')} <ChevronRight size={14} /></button></div>
-                <div className="chart-summary"><strong>+18.6%</strong><span><TrendingUp size={14} /> {language === 'ru' ? 'к прошлой неделе' : 'vs last week'}</span></div>
-                <div className="bar-chart">{chartBars.map((height, i) => <div key={i} className="bar-track"><div className={`bar ${i > 21 ? 'bar-current' : ''}`} style={{ height: `${height}%` }} /></div>)}</div>
-                <div className="chart-labels"><span>{language === 'ru' ? 'ПН' : 'MON'}</span><span>{language === 'ru' ? 'СР' : 'WED'}</span><span>{language === 'ru' ? 'ПТ' : 'FRI'}</span><span>{language === 'ru' ? 'ВС' : 'SUN'}</span></div>
+                <div className="chart-summary"><strong>{periodAverage ? periodAverage + ' WPM' : '—'}</strong><span>{periodSessions.length} {language === 'ru' ? 'тренировок за период' : 'sessions in period'}</span></div>
+                <div className="bar-chart">{chartData.map((day, i) => <div key={i} className="bar-track" title={(day.average ? Math.round(day.average) + ' WPM' : '—') + ' · ' + day.count}><div className={`bar ${day.count ? 'bar-current' : ''}`} style={{ height: day.height + '%' }} /></div>)}</div>
+                <div className="chart-labels"><span>{chartPeriod === 'week' ? (language === 'ru' ? '7 ДНЕЙ НАЗАД' : '7 DAYS AGO') : (language === 'ru' ? '30 ДНЕЙ НАЗАД' : '30 DAYS AGO')}</span><span>{language === 'ru' ? 'СЕГОДНЯ' : 'TODAY'}</span></div>
               </section>
               <section className="panel progress-panel">
                 <div className="panel-heading"><div><span className="section-kicker">{t.level}</span><h3>{t.beginner}</h3></div><div className="level-icon"><Trophy size={18} /></div></div>
-                <div className="level-number"><strong>02</strong><span> / 10</span></div>
-                <div className="level-progress"><span /></div>
-                <p className="level-caption">{language === 'ru' ? 'Ещё немного — и новый уровень!' : 'A little more to reach the next level!'}</p>
-                <div className="progress-footer"><span><Check size={14} /> {language === 'ru' ? 'Основы освоены' : 'Basics completed'}</span><ArrowDownRight size={16} /></div>
+                <div className="level-number"><strong>{String(level).padStart(2, '0')}</strong><span> / 10</span></div>
+                <div className="level-progress"><span style={{ width: levelProgress + '%' }} /></div>
+                <p className="level-caption">{language === 'ru' ? 'Ещё ' + (5 - sessions.length % 5) + ' тренировок до следующего уровня' : (5 - sessions.length % 5) + ' sessions to the next level'}</p>
+                <div className="progress-footer"><span><Check size={14} /> {sessions.length} {t.sessions}</span><ArrowDownRight size={16} /></div>
               </section>
             </div>
             <div className="footer-note"><span>KEYFLOW</span><span>MADE FOR YOUR FLOW <span className="footer-star">✳</span></span></div>
