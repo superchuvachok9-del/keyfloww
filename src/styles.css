@@ -320,3 +320,20 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .practice-actions { width:100%; justify-content:flex-end; }
   .stopped-card { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Imported Mechvibes sound packs */
+.sound-pack-manager { display:grid; gap:9px; padding-top:11px; border-top:1px solid var(--border); }
+.sound-pack-title { display:flex; align-items:center; gap:7px; color:var(--subtle); font:9px 'DM Mono',monospace; letter-spacing:.7px; }
+.sound-pack-title svg { color:var(--accent); }
+.sound-pack-active { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px; border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border)); border-radius:8px; background:color-mix(in srgb,var(--accent) 6%,var(--surface)); }
+.sound-pack-active > div { min-width:0; display:grid; gap:3px; }
+.sound-pack-active strong { overflow:hidden; color:var(--text); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.sound-pack-active small,.sound-pack-note { color:var(--subtle); font-size:9px; }
+.sound-pack-active button { display:grid; place-items:center; flex-shrink:0; width:27px; height:27px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--muted); cursor:pointer; }
+.sound-pack-empty { margin:0; color:var(--muted); font-size:10px; }
+.sound-pack-file { display:none; }
+.sound-pack-import { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:9px 10px; border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--border)); border-radius:8px; background:color-mix(in srgb,var(--accent) 5%,var(--surface)); color:var(--accent); font-size:10px; cursor:pointer; }
+.sound-pack-import:disabled { opacity:.55; cursor:wait; }
+.sound-pack-error { margin:0; color:#ff817b; font-size:9px; line-height:1.4; }
+.sound-pack-note { line-height:1.45; }
