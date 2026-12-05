@@ -507,3 +507,53 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
 .achievement-filters button[aria-pressed="true"],.mode-option[aria-pressed="true"] { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent); }
 @media (min-width: 1200px) { .stats-grid { gap:18px; } .lower-grid { gap:18px; } .panel { padding:21px 23px 18px; } .achievement-grid { gap:16px; } }
 @media (max-width: 650px) { .stat-card:hover { transform:none; } .app-shell { background-image:none; } }
+
+/* Subtle pointer interactions */
+@media (hover: hover) and (pointer: fine) {
+  .hero-card { transition: border-color .25s ease, box-shadow .25s ease; }
+  .hero-card:hover {
+    border-color: color-mix(in srgb,var(--accent) 42%,#343d28);
+    box-shadow: 0 16px 42px color-mix(in srgb,var(--accent) 7%,transparent);
+  }
+  .keycap {
+    transition: transform .24s cubic-bezier(.2,.8,.2,1), border-color .24s, box-shadow .24s, color .24s;
+    cursor: default;
+  }
+  .keycap:hover {
+    transform: translateY(-7px) rotate(0deg) scale(1.06);
+    border-color: color-mix(in srgb,var(--accent) 60%,#48503b);
+    color: var(--accent);
+    box-shadow: 0 12px 0 #171c14,0 19px 30px #0005,0 0 22px color-mix(in srgb,var(--accent) 15%,transparent);
+  }
+  .deco-core { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s; }
+  .welcome-decoration:hover .deco-core {
+    transform: rotate(0deg) translateY(-3px) scale(1.05);
+    border-color: color-mix(in srgb,var(--accent) 35%,var(--border));
+    box-shadow: 0 18px 48px color-mix(in srgb,var(--accent) 12%,transparent);
+  }
+  .stat-card .stat-icon,.achievement-icon {
+    transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s;
+  }
+  .stat-card:hover .stat-icon,.achievement-card:hover .achievement-icon {
+    transform: translateY(-2px) rotate(-5deg) scale(1.06);
+    box-shadow: 0 7px 18px color-mix(in srgb,var(--accent) 10%,transparent);
+  }
+  .achievement-card:hover {
+    box-shadow: 0 12px 28px color-mix(in srgb,var(--violet) 8%,transparent);
+  }
+  .primary-button,.icon-button,.nav-item,.mode-option,.duration-option,.subtle-button,.reset-button,.practice-back {
+    transition: transform .18s ease, color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .primary-button:active,.icon-button:active,.nav-item:active,.mode-option:active,.duration-option:active,.reset-button:active,.practice-back:active {
+    transform: scale(.97);
+  }
+  .icon-button:hover,.reset-button:hover,.practice-back:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px #00000012;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .keycap,.deco-core,.stat-card .stat-icon,.achievement-icon,.hero-card,.primary-button,.icon-button,.nav-item,.mode-option,.duration-option,.subtle-button,.reset-button,.practice-back {
+    transition: none !important;
+  }
+}
