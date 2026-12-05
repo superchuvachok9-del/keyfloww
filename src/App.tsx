@@ -58,14 +58,43 @@ type SessionRecord = { date: string; language: 'ru' | 'en'; duration: number; wp
 function readSessions(): SessionRecord[] {
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem('keyflow-sessions') || '[]')
-    return Array.isArray(value) ? value.filter((item) => item && typeof item.date === 'string' && typeof item.wpm === 'number' && typeof item.duration === 'number') : []
+    if (!Array.isArray(value)) return []
+
+    return value.flatMap((item): SessionRecord[] => {
+      if (!item || typeof item !== 'object') return []
+      const session = item as Record<string, unknown>
+      if (typeof session.date !== 'string' || !Number.isFinite(new Date(session.date).getTime())) return []
+      if (typeof session.wpm !== 'number' || !Number.isFinite(session.wpm)) return []
+      if (typeof session.duration !== 'number' || !Number.isFinite(session.duration)) return []
+
+      const accuracy = typeof session.accuracy === 'number' && Number.isFinite(session.accuracy)
+        ? Math.max(0, Math.min(100, session.accuracy))
+        : 0
+      const errors = typeof session.errors === 'number' && Number.isFinite(session.errors)
+        ? Math.max(0, Math.floor(session.errors))
+        : 0
+      const characters = typeof session.characters === 'number' && Number.isFinite(session.characters)
+        ? Math.max(0, Math.floor(session.characters))
+        : 0
+
+      return [{
+        date: session.date,
+        language: session.language === 'en' ? 'en' : 'ru',
+        duration: Math.max(0, session.duration),
+        wpm: Math.max(0, session.wpm),
+        accuracy,
+        errors,
+        characters,
+      }]
+    })
   } catch {
     return []
   }
 }
 
 function sameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+  return Number.isFinite(a.getTime()) && Number.isFinite(b.getTime()) &&
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
 export default function App() {
