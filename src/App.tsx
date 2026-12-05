@@ -140,9 +140,11 @@ export default function App() {
     return count
   })()
   const longestStreak = (() => {
+    const today = new Date()
+    today.setHours(23, 59, 59, 999)
     const days = [...new Set(sessions.map((session) => {
       const date = new Date(session.date)
-      if (Number.isNaN(date.getTime())) return null
+      if (Number.isNaN(date.getTime()) || date > today) return null
       date.setHours(0, 0, 0, 0)
       return date.getTime()
     }).filter((value): value is number => value !== null))].sort((a, b) => a - b)
@@ -220,6 +222,11 @@ export default function App() {
   ]
   const todayBonusXp = dailyTasks.reduce((sum, task) => sum + (task.completed ? task.reward : 0), 0)
   const chartDays = chartPeriod === 'week' ? 7 : 30
+  const periodStart = new Date()
+  periodStart.setHours(0, 0, 0, 0)
+  periodStart.setDate(periodStart.getDate() - chartDays + 1)
+  const previousPeriodStart = new Date(periodStart)
+  previousPeriodStart.setDate(previousPeriodStart.getDate() - chartDays)
   const chartData = useMemo(() => {
     const days = Array.from({ length: chartDays }, (_, index) => {
       const date = new Date()
@@ -233,18 +240,18 @@ export default function App() {
     const max = chartMetric === 'speed' ? Math.max(1, ...days.map((day) => day.average)) : 100
     return days.map((day) => {
       const value = chartMetric === 'speed' ? day.average : day.accuracy
-      return { ...day, height: value ? Math.max(8, value / max * 100) : 3 }
+      return { ...day, height: day.count ? Math.max(8, value / max * 100) : 3 }
     })
   }, [sessions, chartDays, chartMetric])
   const periodSessions = sessions.filter((session) => {
-    const age = Date.now() - new Date(session.date).getTime()
-    return Number.isFinite(age) && age >= 0 && age < chartDays * 86400000
+    const date = new Date(session.date)
+    return Number.isFinite(date.getTime()) && date >= periodStart && date <= new Date()
   })
   const periodAverage = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.wpm, 0) / periodSessions.length) : 0
   const periodAccuracy = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.accuracy, 0) / periodSessions.length) : 0
   const previousPeriodSessions = sessions.filter((session) => {
-    const age = Date.now() - new Date(session.date).getTime()
-    return Number.isFinite(age) && age >= chartDays * 86400000 && age < chartDays * 2 * 86400000
+    const date = new Date(session.date)
+    return Number.isFinite(date.getTime()) && date >= previousPeriodStart && date < periodStart
   })
   const previousPeriodAverage = previousPeriodSessions.length ? Math.round(previousPeriodSessions.reduce((sum, session) => sum + session.wpm, 0) / previousPeriodSessions.length) : 0
   const previousPeriodAccuracy = previousPeriodSessions.length ? Math.round(previousPeriodSessions.reduce((sum, session) => sum + session.accuracy, 0) / previousPeriodSessions.length) : 0
@@ -424,7 +431,7 @@ export default function App() {
                 </div>
               </div>
               <div className={chartPeriod === 'month' ? 'performance-bars month-bars' : 'performance-bars'}>
-                {chartData.map((day) => <div className="performance-bar-slot" key={day.date.toISOString()} title={chartMetric === 'speed' ? (day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')) : (day.count ? Math.round(day.accuracy) + '% · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions'))}>
+                {chartData.map((day) => <div className="performance-bar-slot" key={day.date.toISOString()} title={chartMetric === 'speed' ? (day.count ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')) : (day.count ? Math.round(day.accuracy) + '% · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions'))}>
                   <div className="performance-bar-track"><span style={{ height: day.height + '%' }} className={day.count ? 'has-data' : ''} /></div>
                   {chartPeriod === 'week' ? <small>{day.date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' })}</small> : null}
                 </div>)}
