@@ -437,3 +437,25 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .learning-footer { align-items:flex-start; flex-direction:column; }
   .achievement-summary-progress { max-width:100px; }
 }
+
+
+/* Interactive learning drills */
+.lesson-drill { margin: 0 0 16px; padding: 20px; border-color: color-mix(in srgb,var(--accent) 32%,var(--border)); }
+.lesson-drill-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.lesson-drill-heading h2 { margin:5px 0 0; color:var(--text); font:700 17px Manrope,sans-serif; }
+.lesson-drill-description { margin:12px 0; color:var(--muted); font-size:11px; line-height:1.55; }
+.lesson-drill-target { display:flex; flex-wrap:wrap; gap:2px; min-height:58px; padding:14px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); color:var(--subtle); font:17px/1.8 'DM Mono',monospace; overflow-wrap:anywhere; }
+.drill-char { position:relative; min-width:9px; text-align:center; border-radius:3px; }
+.drill-char.correct { color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,transparent); }
+.drill-char.incorrect { color:#ff817b; background:color-mix(in srgb,#ff817b 13%,transparent); }
+.drill-char.current { color:var(--text); background:color-mix(in srgb,var(--accent) 20%,transparent); box-shadow:inset 0 -2px var(--accent); }
+.lesson-drill-input { display:block; width:100%; min-height:76px; margin-top:12px; padding:12px 14px; resize:vertical; border:1px solid var(--border); border-radius:9px; outline:none; background:var(--surface); color:var(--text); font:13px/1.7 'DM Mono',monospace; }
+.lesson-drill-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent); }
+.lesson-drill-footer { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+.lesson-drill-metrics { display:flex; flex:1; flex-wrap:wrap; gap:14px; color:var(--muted); font:10px 'DM Mono',monospace; }
+.lesson-drill-success { display:inline-flex; align-items:center; gap:6px; color:var(--accent); font-size:11px; }
+@media(max-width:650px) {
+  .lesson-drill { padding:14px; }
+  .lesson-drill-target { padding:10px; font-size:14px; }
+  .lesson-drill-footer { align-items:flex-start; flex-direction:column; }
+}
