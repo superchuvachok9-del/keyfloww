@@ -154,6 +154,9 @@ export default function App() {
       return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
     } catch { return [] }
   })
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
+  const [drillInput, setDrillInput] = useState('')
+  const [drillErrors, setDrillErrors] = useState(0)
   const markLessonComplete = (id: string) => {
     setCompletedLessons((current) => {
       if (current.includes(id)) return current
@@ -163,12 +166,12 @@ export default function App() {
     })
   }
   const learningLessons = [
-    { id: 'home-row', level: '01', title: language === 'ru' ? 'Домашний ряд' : 'Home row', keys: language === 'ru' ? 'Ф Ы В А О Л Д Ж' : 'A S D F J K L ;', time: '5 min', description: language === 'ru' ? 'Поставь пальцы на базовые клавиши и научись возвращать их в исходное положение.' : 'Place your fingers on the home keys and learn to return to the starting position.', tip: language === 'ru' ? 'Не смотри на клавиатуру. Почувствуй небольшие выступы на клавишах Ф и Ж.' : 'Keep your eyes off the keyboard. Feel the small bumps on F and J.' },
-    { id: 'top-row', level: '02', title: language === 'ru' ? 'Верхний ряд' : 'Top row', keys: language === 'ru' ? 'Й Ц У К Е Н Г Ш Щ З Х' : 'Q W E R T Y U I O P', time: '7 min', description: language === 'ru' ? 'Освой движение пальцев вверх, не теряя опору на домашнем ряду.' : 'Learn the upward finger movement without losing your home-row position.', tip: language === 'ru' ? 'Возвращай каждый палец на домашнюю клавишу после нажатия.' : 'Return each finger to its home key after every press.' },
-    { id: 'bottom-row', level: '03', title: language === 'ru' ? 'Нижний ряд' : 'Bottom row', keys: language === 'ru' ? 'Я Ч С М И Т Ь Б Ю' : 'Z X C V B N M', time: '7 min', description: language === 'ru' ? 'Добавь нижний ряд и научись точно опускать пальцы.' : 'Add the bottom row and build accuracy with downward reaches.', tip: language === 'ru' ? 'Двигай пальцами, а не всей кистью. Не торопись.' : 'Move your fingers, not your whole hand. Take your time.' },
-    { id: 'shift', level: '04', title: language === 'ru' ? 'Заглавные буквы' : 'Capital letters', keys: 'Shift + буква', time: '5 min', description: language === 'ru' ? 'Научись нажимать Shift противоположной рукой.' : 'Practice using Shift with the opposite hand from the letter.', tip: language === 'ru' ? 'Для заглавной буквы используй Shift другой рукой, чтобы не ломать ритм.' : 'Use the opposite hand for Shift to keep your rhythm balanced.' },
-    { id: 'punctuation', level: '05', title: language === 'ru' ? 'Знаки и цифры' : 'Punctuation and numbers', keys: '.,!? 12345', time: '8 min', description: language === 'ru' ? 'Добавь в навык цифры, знаки препинания и специальные символы.' : 'Bring numbers, punctuation, and common symbols into your muscle memory.', tip: language === 'ru' ? 'Сначала добейся точности, затем постепенно увеличивай темп.' : 'Build accuracy first, then gradually increase your pace.' },
-    { id: 'flow', level: '06', title: language === 'ru' ? 'Ритм и скорость' : 'Rhythm and speed', keys: 'Все клавиши', time: '10 min', description: language === 'ru' ? 'Соедини знакомые движения в ровный поток без лишнего напряжения.' : 'Combine familiar movements into a steady flow without unnecessary tension.', tip: language === 'ru' ? 'Сохраняй одинаковый ритм. Не ускоряйся ценой ошибок.' : 'Keep a steady rhythm. Do not trade accuracy for speed.' },
+    { id: 'home-row', exercise: 'аа фф ыы вв оо лл дд жж фыва олдж фыва олдж', level: '01', title: language === 'ru' ? 'Домашний ряд' : 'Home row', keys: language === 'ru' ? 'Ф Ы В А О Л Д Ж' : 'A S D F J K L ;', time: '5 min', description: language === 'ru' ? 'Поставь пальцы на базовые клавиши и научись возвращать их в исходное положение.' : 'Place your fingers on the home keys and learn to return to the starting position.', tip: language === 'ru' ? 'Не смотри на клавиатуру. Почувствуй небольшие выступы на клавишах Ф и Ж.' : 'Keep your eyes off the keyboard. Feel the small bumps on F and J.' },
+    { id: 'top-row', exercise: 'йц ук ен гш щз хх йцуке нгшщз йцукенгшщз', level: '02', title: language === 'ru' ? 'Верхний ряд' : 'Top row', keys: language === 'ru' ? 'Й Ц У К Е Н Г Ш Щ З Х' : 'Q W E R T Y U I O P', time: '7 min', description: language === 'ru' ? 'Освой движение пальцев вверх, не теряя опору на домашнем ряду.' : 'Learn the upward finger movement without losing your home-row position.', tip: language === 'ru' ? 'Возвращай каждый палец на домашнюю клавишу после нажатия.' : 'Return each finger to its home key after every press.' },
+    { id: 'bottom-row', exercise: 'яч см ит ьб юю ячсмит ьбю ячсмитбю', level: '03', title: language === 'ru' ? 'Нижний ряд' : 'Bottom row', keys: language === 'ru' ? 'Я Ч С М И Т Ь Б Ю' : 'Z X C V B N M', time: '7 min', description: language === 'ru' ? 'Добавь нижний ряд и научись точно опускать пальцы.' : 'Add the bottom row and build accuracy with downward reaches.', tip: language === 'ru' ? 'Двигай пальцами, а не всей кистью. Не торопись.' : 'Move your fingers, not your whole hand. Take your time.' },
+    { id: 'shift', exercise: 'Фыва Олдж Йцук Енгш Щзхъ Ячсм Итбю', level: '04', title: language === 'ru' ? 'Заглавные буквы' : 'Capital letters', keys: 'Shift + буква', time: '5 min', description: language === 'ru' ? 'Научись нажимать Shift противоположной рукой.' : 'Practice using Shift with the opposite hand from the letter.', tip: language === 'ru' ? 'Для заглавной буквы используй Shift другой рукой, чтобы не ломать ритм.' : 'Use the opposite hand for Shift to keep your rhythm balanced.' },
+    { id: 'punctuation', exercise: '12345, 67890. Привет! Как дела? Да, хорошо.', level: '05', title: language === 'ru' ? 'Знаки и цифры' : 'Punctuation and numbers', keys: '.,!? 12345', time: '8 min', description: language === 'ru' ? 'Добавь в навык цифры, знаки препинания и специальные символы.' : 'Bring numbers, punctuation, and common symbols into your muscle memory.', tip: language === 'ru' ? 'Сначала добейся точности, затем постепенно увеличивай темп.' : 'Build accuracy first, then gradually increase your pace.' },
+    { id: 'flow', exercise: 'Точность приходит с практикой. Печатай спокойно и ровно.', level: '06', title: language === 'ru' ? 'Ритм и скорость' : 'Rhythm and speed', keys: 'Все клавиши', time: '10 min', description: language === 'ru' ? 'Соедини знакомые движения в ровный поток без лишнего напряжения.' : 'Combine familiar movements into a steady flow without unnecessary tension.', tip: language === 'ru' ? 'Сохраняй одинаковый ритм. Не ускоряйся ценой ошибок.' : 'Keep a steady rhythm. Do not trade accuracy for speed.' },
   ]
   const achievementItems = [
     { id: 'first-session', icon: <Play size={18} />, title: language === 'ru' ? 'Первый шаг' : 'First steps', description: language === 'ru' ? 'Заверши первую тренировку' : 'Complete your first session', current: sessions.length, target: 1, unlocked: sessions.length >= 1 },
@@ -232,7 +235,7 @@ export default function App() {
         </header>
 
         {section === 'practice' ? (
-          <TypingPractice key={language} language={language} onBack={() => setSection('overview')} />
+          <TypingPractice language={language} onBack={() => setSection('overview')} />
         ) : section === 'overview' ? (
           <motion.div className="page-content" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
             <div className="welcome-row">
@@ -350,9 +353,46 @@ export default function App() {
             </div>
             <section className="learning-intro panel">
               <div className="learning-intro-icon"><BookOpen size={22} /></div>
-              <div><span className="section-kicker">{language === 'ru' ? 'ТВОЙ МАРШРУТ' : 'YOUR LEARNING PATH'}</span><h2>{language === 'ru' ? 'От первых клавиш до уверенного ритма' : 'From your first keys to a confident rhythm'}</h2><p>{language === 'ru' ? 'Проходи уроки по порядку. Отмечай изученные темы и закрепляй их в обычной тренировке.' : 'Work through the lessons in order. Mark each topic complete and reinforce it in a regular practice session.'}</p></div>
+              <div><span className="section-kicker">{language === 'ru' ? 'ТВОЙ МАРШРУТ' : 'YOUR LEARNING PATH'}</span><h2>{language === 'ru' ? 'От первых клавиш до уверенного ритма' : 'From your first keys to a confident rhythm'}</h2><p>{language === 'ru' ? 'Выполняй короткие упражнения. Урок засчитывается после точного ввода текста с точностью не ниже 90%.' : 'Complete short typing drills. A lesson is passed after entering the text with at least 90% accuracy.'}</p></div>
               <div className="learning-progress"><strong>{completedLessons.length}/{learningLessons.length}</strong><span>{language === 'ru' ? 'уроков' : 'lessons'}</span><div><i style={{ width: (completedLessons.length / learningLessons.length * 100) + '%' }} /></div></div>
             </section>
+            {activeLessonId && (() => {
+              const activeLesson = learningLessons.find((lesson) => lesson.id === activeLessonId)
+              if (!activeLesson) return null
+              const completed = drillInput === activeLesson.exercise
+              const accuracy = drillInput.length + drillErrors > 0
+                ? Math.round(Math.max(0, drillInput.length - [...drillInput].filter((char, index) => char !== activeLesson.exercise[index]).length) / (drillInput.length + drillErrors) * 100)
+                : 100
+              return <section className="lesson-drill panel">
+                <div className="lesson-drill-heading">
+                  <div><span className="section-kicker">{language === 'ru' ? 'ПРАКТИЧЕСКОЕ УПРАЖНЕНИЕ' : 'TYPING EXERCISE'}</span><h2>{activeLesson.title}</h2></div>
+                  <button className="subtle-button" onClick={() => { setActiveLessonId(null); setDrillInput(''); setDrillErrors(0) }}>{language === 'ru' ? 'Закрыть' : 'Close'} <ChevronRight size={14} /></button>
+                </div>
+                <p className="lesson-drill-description">{language === 'ru' ? 'Напечатай текст ниже. Можно исправлять ошибки клавишей Backspace. Вставка текста отключена.' : 'Type the text below. You can correct mistakes with Backspace. Pasting is disabled.'}</p>
+                <div className="lesson-drill-target" aria-label={language === 'ru' ? 'Текст для ввода' : 'Text to type'}>
+                  {[...activeLesson.exercise].map((char, index) => <span key={index} className={index < drillInput.length ? (drillInput[index] === char ? 'drill-char correct' : 'drill-char incorrect') : index === drillInput.length ? 'drill-char current' : 'drill-char'}>{char === ' ' ? '\u00a0' : char}</span>)}
+                </div>
+                <textarea className="lesson-drill-input" value={drillInput} onChange={(event) => {
+                  const next = event.target.value.slice(0, activeLesson.exercise.length)
+                  if (next.length > drillInput.length && next.startsWith(drillInput)) {
+                    const added = next.slice(drillInput.length)
+                    const start = drillInput.length
+                    setDrillErrors((count) => count + [...added].filter((char, offset) => char !== activeLesson.exercise[start + offset]).length)
+                  }
+                  setDrillInput(next)
+                  if (next === activeLesson.exercise) {
+                    const totalAttempts = activeLesson.exercise.length + drillErrors
+                    const finalAccuracy = Math.round(activeLesson.exercise.length / Math.max(1, totalAttempts) * 100)
+                    if (finalAccuracy >= 90) markLessonComplete(activeLesson.id)
+                  }
+                }} onPaste={(event) => event.preventDefault()} placeholder={language === 'ru' ? 'Начни печатать здесь...' : 'Start typing here...'} rows={3} autoFocus />
+                <div className="lesson-drill-footer">
+                  <div className="lesson-drill-metrics"><span>{Math.min(drillInput.length, activeLesson.exercise.length)} / {activeLesson.exercise.length} {language === 'ru' ? 'символов' : 'characters'}</span><span>{language === 'ru' ? 'Ошибки' : 'Errors'}: {drillErrors}</span><span>{language === 'ru' ? 'Точность' : 'Accuracy'}: {Math.round(Math.max(0, drillInput.length - [...drillInput].filter((char, index) => char !== activeLesson.exercise[index]).length) / Math.max(1, drillInput.length + drillErrors) * 100)}%</span></div>
+                  {completed && completedLessons.includes(activeLesson.id) ? <strong className="lesson-drill-success"><Check size={16} /> {language === 'ru' ? 'Урок успешно пройден!' : 'Lesson completed!'}</strong> : null}
+                  <button className="lesson-action" onClick={() => { setDrillInput(''); setDrillErrors(0) }}>{language === 'ru' ? 'Начать заново' : 'Restart exercise'}</button>
+                </div>
+              </section>
+            })()}
             <div className="lesson-grid">
               {learningLessons.map((lesson, index) => {
                 const done = completedLessons.includes(lesson.id)
@@ -362,7 +402,7 @@ export default function App() {
                   <h3>{lesson.title}</h3><p>{lesson.description}</p>
                   <div className="lesson-keys">{lesson.keys}</div>
                   <div className="lesson-tip"><Sparkles size={14} /><span>{lesson.tip}</span></div>
-                  <button className={done ? 'lesson-action completed' : 'lesson-action'} disabled={!available} onClick={() => markLessonComplete(lesson.id)}>{done ? (language === 'ru' ? 'Урок пройден' : 'Completed') : !available ? (language === 'ru' ? 'Сначала предыдущий урок' : 'Complete the previous lesson first') : (language === 'ru' ? 'Отметить пройденным' : 'Mark as complete')}</button>
+                  <button className={done ? 'lesson-action completed' : 'lesson-action'} disabled={!available || done} onClick={() => { setActiveLessonId(lesson.id); setDrillInput(''); setDrillErrors(0) }}>{done ? (language === 'ru' ? 'Урок пройден' : 'Completed') : !available ? (language === 'ru' ? 'Сначала предыдущий урок' : 'Complete the previous lesson first') : activeLessonId === lesson.id ? (language === 'ru' ? 'Упражнение открыто' : 'Exercise open') : (language === 'ru' ? 'Начать упражнение' : 'Start exercise')}</button>
                 </article>
               })}
             </div>
