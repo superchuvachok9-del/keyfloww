@@ -497,3 +497,13 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .achievement-grid { grid-template-columns:1fr; }
   .achievement-card { min-height:132px; padding:15px; }
 }
+
+/* Small finishing touches: restrained depth and clearer interaction states. */
+.app-shell { background-image: radial-gradient(ellipse at 82% 4%, color-mix(in srgb,var(--accent) 4%,transparent), transparent 34%); }
+.stat-card { position:relative; overflow:hidden; transition:transform .2s,border-color .2s,background .2s; }
+.stat-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--accent) 24%,var(--border)); }
+.panel,.achievement-hero { box-shadow:0 12px 35px #0000000a; }
+.icon-button:focus-visible,.nav-item:focus-visible,.primary-button:focus-visible,.subtle-button:focus-visible,.period-switch button:focus-visible,.achievement-filters button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.achievement-filters button[aria-pressed="true"],.mode-option[aria-pressed="true"] { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent); }
+@media (min-width: 1200px) { .stats-grid { gap:18px; } .lower-grid { gap:18px; } .panel { padding:21px 23px 18px; } .achievement-grid { gap:16px; } }
+@media (max-width: 650px) { .stat-card:hover { transform:none; } .app-shell { background-image:none; } }
