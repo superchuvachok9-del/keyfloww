@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check,
+  Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check, Clock3,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
   Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
   Trophy, Zap,
@@ -119,6 +119,10 @@ export default function App() {
   }, [sessions, chartDays])
   const periodSessions = sessions.filter((session) => Date.now() - new Date(session.date).getTime() <= chartDays * 86400000)
   const periodAverage = periodSessions.length ? Math.round(periodSessions.reduce((sum, session) => sum + session.wpm, 0) / periodSessions.length) : 0
+  const averageAccuracy = sessions.length ? Math.round(sessions.reduce((sum, session) => sum + (Number(session.accuracy) || 0), 0) / sessions.length) : 0
+  const totalPracticeSeconds = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0)
+  const totalPracticeMinutes = Math.floor(totalPracticeSeconds / 60)
+
 
   return (
     <div className="app-shell" data-theme={theme}>
@@ -217,6 +221,64 @@ export default function App() {
               </section>
             </div>
             <div className="footer-note"><span>KEYFLOW</span><span>MADE FOR YOUR FLOW <span className="footer-star">✳</span></span></div>
+          </motion.div>
+        ) : section === 'statistics' ? (
+          <motion.div className="page-content statistics-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            <div className="welcome-row">
+              <div>
+                <div className="eyebrow"><span className="status-dot" /> {language === 'ru' ? 'ТВОЙ ПРОГРЕСС' : 'YOUR PROGRESS'}</div>
+                <h1>{language === 'ru' ? 'Цифры говорят.' : 'Progress in numbers.'}</h1>
+                <p className="welcome-subtitle">{language === 'ru' ? 'История тренировок и динамика результатов.' : 'Your session history and performance over time.'}</p>
+              </div>
+            </div>
+            <div className="stats-grid">
+              <StatCard icon={<Activity size={17} />} label={language === 'ru' ? 'ТРЕНИРОВКИ' : 'SESSIONS'} value={String(sessions.length)} suffix="" detail={language === 'ru' ? 'Сохранённых занятий' : 'Saved sessions'} tone="lime" />
+              <StatCard icon={<Zap size={17} />} label={language === 'ru' ? 'СРЕДНЯЯ СКОРОСТЬ' : 'AVERAGE SPEED'} value={sessions.length ? String(Math.round(sessions.reduce((sum, session) => sum + session.wpm, 0) / sessions.length)) : '0'} suffix=" WPM" detail={language === 'ru' ? 'По всем тренировкам' : 'Across all sessions'} tone="violet" />
+              <StatCard icon={<Target size={17} />} label={language === 'ru' ? 'СРЕДНЯЯ ТОЧНОСТЬ' : 'AVERAGE ACCURACY'} value={String(averageAccuracy)} suffix="%" detail={language === 'ru' ? 'По всем тренировкам' : 'Across all sessions'} tone="orange" />
+              <StatCard icon={<Clock3 size={17} />} label={language === 'ru' ? 'ВРЕМЯ ПЕЧАТИ' : 'TIME TYPED'} value={String(totalPracticeMinutes)} suffix={language === 'ru' ? ' мин' : ' min'} detail={language === 'ru' ? 'Суммарное время' : 'Total practice time'} tone="lime" />
+            </div>
+            <section className="panel history-panel">
+              <div className="panel-heading">
+                <div><span className="section-kicker">{language === 'ru' ? 'ЖУРНАЛ' : 'ACTIVITY LOG'}</span><h3>{language === 'ru' ? 'Последние тренировки' : 'Recent sessions'}</h3></div>
+                <span className="history-count">{sessions.length} {language === 'ru' ? 'всего' : 'total'}</span>
+              </div>
+              {sessions.length === 0 ? (
+                <div className="history-empty">
+                  <div className="empty-icon"><Keyboard size={25} /></div>
+                  <strong>{language === 'ru' ? 'Пока нет тренировок' : 'No sessions yet'}</strong>
+                  <p>{language === 'ru' ? 'Заверши первую тренировку, и результаты появятся здесь.' : 'Complete your first session and its results will appear here.'}</p>
+                  <button className="primary-button" onClick={() => setSection('practice')}><Play size={15} fill="currentColor" /> {t.start}</button>
+                </div>
+              ) : (
+                <div className="history-table-wrap">
+                  <table className="history-table">
+                    <thead><tr>
+                      <th>{language === 'ru' ? 'ДАТА' : 'DATE'}</th>
+                      <th>{language === 'ru' ? 'ЯЗЫК' : 'LANGUAGE'}</th>
+                      <th>WPM</th>
+                      <th>{language === 'ru' ? 'ТОЧНОСТЬ' : 'ACCURACY'}</th>
+                      <th>{language === 'ru' ? 'ОШИБКИ' : 'ERRORS'}</th>
+                      <th>{language === 'ru' ? 'ВРЕМЯ' : 'TIME'}</th>
+                    </tr></thead>
+                    <tbody>
+                      {sessions.slice(0, 30).map((session, index) => {
+                        const date = new Date(session.date)
+                        const validDate = !Number.isNaN(date.getTime())
+                        const seconds = Math.max(0, Math.floor(Number(session.duration) || 0))
+                        return <tr key={session.date + '-' + index}>
+                          <td>{validDate ? date.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+                          <td><span className="history-language">{session.language === 'en' ? 'EN' : 'RU'}</span></td>
+                          <td className="history-wpm">{Math.max(0, Math.round(session.wpm || 0))}</td>
+                          <td>{Math.max(0, Math.min(100, Math.round(session.accuracy || 0)))}%</td>
+                          <td>{Math.max(0, Math.round(session.errors || 0))}</td>
+                          <td>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</td>
+                        </tr>
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </motion.div>
         ) : (
           <motion.div className="empty-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
