@@ -372,3 +372,7 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .history-panel { padding:15px 13px; }
   .history-table th,.history-table td { padding-left:8px; padding-right:8px; }
 }
+
+.statistics-page .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:900px) { .statistics-page .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .statistics-page .stats-grid { grid-template-columns:1fr; } }
