@@ -1,8 +1,9 @@
 import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 import {
   Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check,
   ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
-  Moon, MoreHorizontal, Play, Settings2, Sparkles, Sun, Target,
+  Moon, MoreHorizontal, Play, Sparkles, Sun, Target,
   TrendingUp, Trophy, Zap,
 } from 'lucide-react'
 import { useAppStore, type Section } from './store'
@@ -97,7 +98,7 @@ export default function App() {
             <button className="icon-button language-button" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language">
               <Globe2 size={16} /><span>{language.toUpperCase()}</span>
             </button>
-            <button className="icon-button" onClick={toggleTheme} aria-label="Toggle theme}>
+            <button className="icon-button" onClick={toggleTheme} aria-label="Toggle theme">
               {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <div className="top-avatar">K</div>
@@ -167,7 +168,7 @@ export default function App() {
 }
 
 function StatCard({ icon, label, value, suffix, detail, progress, tone }: {
-  icon: React.ReactNode
+  icon: ReactNode
   label: string
   value: string
   suffix: string
