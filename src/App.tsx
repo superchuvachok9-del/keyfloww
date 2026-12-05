@@ -102,6 +102,29 @@ export default function App() {
     }
     return count
   })()
+  const longestStreak = (() => {
+    const days = [...new Set(sessions.map((session) => {
+      const date = new Date(session.date)
+      if (Number.isNaN(date.getTime())) return null
+      date.setHours(0, 0, 0, 0)
+      return date.getTime()
+    }).filter((value): value is number => value !== null))].sort((a, b) => a - b)
+    let current = 0
+    let longest = 0
+    let previous: number | null = null
+    for (const day of days) {
+      if (previous !== null) {
+        const next = new Date(previous)
+        next.setDate(next.getDate() + 1)
+        current = next.getTime() === day ? current + 1 : 1
+      } else {
+        current = 1
+      }
+      longest = Math.max(longest, current)
+      previous = day
+    }
+    return longest
+  })()
   const level = Math.min(10, Math.floor(sessions.length / 5) + 1)
   const levelProgress = level === 10 ? 100 : (sessions.length % 5) * 20
   const chartDays = chartPeriod === 'week' ? 7 : 30
@@ -156,7 +179,7 @@ export default function App() {
     { id: 'accuracy-98', icon: <Target size={18} />, title: language === 'ru' ? 'Точность' : 'Precision', description: language === 'ru' ? 'Покажи точность 98% в тренировке' : 'Reach 98% accuracy in a session', current: Math.max(0, ...sessions.map((session) => session.accuracy || 0)), target: 98, unlocked: sessions.some((session) => session.accuracy >= 98) },
     { id: 'ten-thousand', icon: <Award size={18} />, title: language === 'ru' ? 'Тысячи нажатий' : 'Keystroke collector', description: language === 'ru' ? 'Набери 10 000 символов' : 'Type 10,000 characters', current: totalCharacters, target: 10000, unlocked: totalCharacters >= 10000 },
     { id: 'five-hours', icon: <Clock3 size={18} />, title: language === 'ru' ? 'Время инвестиций' : 'Time well spent', description: language === 'ru' ? 'Проведи за печатью 5 часов' : 'Practice for 5 hours', current: totalPracticeSeconds, target: 18000, unlocked: totalPracticeSeconds >= 18000 },
-    { id: 'streak-3', icon: <Flame size={18} />, title: language === 'ru' ? 'Три дня подряд' : 'Three-day streak', description: language === 'ru' ? 'Тренируйся 3 дня подряд' : 'Practice 3 days in a row', current: streak, target: 3, unlocked: streak >= 3 },
+    { id: 'streak-3', icon: <Flame size={18} />, title: language === 'ru' ? 'Три дня подряд' : 'Three-day streak', description: language === 'ru' ? 'Тренируйся 3 дня подряд' : 'Practice 3 days in a row', current: longestStreak, target: 3, unlocked: longestStreak >= 3 },
   ]
 
 
@@ -365,7 +388,7 @@ export default function App() {
         ) : (
           <motion.div className="empty-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
             <div className="empty-icon"><Keyboard size={30} /></div>
-            <span className="eyebrow">KEYFLOW / {section.toUpperCase()}</span>
+            <span className="eyebrow">KEYFLOW / {String(section).toUpperCase()}</span>
             <h1>{activeTitle}</h1>
             <p>{t.comingText}</p>
             <button className="primary-button" onClick={() => setSection('overview')}>{language === 'ru' ? 'Вернуться к обзору' : 'Back to overview'} <ArrowRight size={16} /></button>
