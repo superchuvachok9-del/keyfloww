@@ -681,3 +681,91 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .metric-switch button { padding:7px 8px; }
   .performance-metrics { align-items:flex-start; }
 }
+
+
+/* First-session onboarding */
+.onboarding-card {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) auto;
+  align-items:center;
+  gap:17px;
+  margin:0 0 16px;
+  padding:19px 21px;
+  border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));
+  border-radius:14px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 58%);
+  animation:onboarding-arrive .35s ease both;
+}
+.onboarding-mark {
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 13%,transparent);
+}
+.onboarding-copy .section-kicker { color:var(--accent); }
+.onboarding-copy h2 {
+  margin:5px 0 4px;
+  color:var(--text);
+  font:700 16px Manrope,sans-serif;
+  letter-spacing:-.35px;
+}
+.onboarding-copy>p {
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.55;
+}
+.onboarding-steps {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  margin-top:12px;
+}
+.onboarding-steps span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:10px;
+}
+.onboarding-steps i {
+  color:var(--accent);
+  font:500 9px 'DM Mono',monospace;
+  font-style:normal;
+}
+.onboarding-actions {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+}
+.onboarding-actions .primary-button { justify-content:center; white-space:nowrap; }
+.onboarding-dismiss {
+  border:0;
+  padding:5px;
+  color:var(--subtle);
+  background:transparent;
+  font-size:10px;
+  cursor:pointer;
+}
+.onboarding-dismiss:hover { color:var(--text); }
+@keyframes onboarding-arrive {
+  from { opacity:0; transform:translateY(7px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(max-width:850px) {
+  .onboarding-card { grid-template-columns:38px minmax(0,1fr); align-items:start; }
+  .onboarding-actions { grid-column:2; flex-direction:row; align-items:center; justify-content:flex-start; }
+}
+@media(max-width:650px) {
+  .onboarding-card { gap:12px; padding:16px; }
+  .onboarding-copy h2 { font-size:15px; }
+  .onboarding-steps { display:grid; grid-template-columns:1fr; gap:7px; }
+  .onboarding-actions { grid-column:1 / -1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .onboarding-card { animation:none; }
+}
