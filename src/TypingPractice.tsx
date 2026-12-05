@@ -157,13 +157,11 @@ export default function TypingPractice({ language, onBack }: Props) {
 
   const passage = useMemo(() => passages[contentLanguage][passageOrder[passageIndex] % passages[contentLanguage].length], [contentLanguage, passageOrder, passageIndex])
 
-  const correctCount = useMemo(
-    () => [...typed].reduce((count, char, index) => count + (char === passage[index] ? 1 : 0), 0),
-    [typed, passage],
-  )
-  const accuracy = totalTyped ? Math.round(((totalTyped - errors) / totalTyped) * 100) : 100
+  // WPM is based on all correctly entered keystrokes across every passage in the session.
+  // This is important in timed mode, where the passage changes several times.
+  const accuracy = totalTyped ? Math.round((Math.max(0, totalTyped - errors) / totalTyped) * 100) : 100
   const finalElapsed = finishElapsed ?? elapsed
-  const speed = finalElapsed > 0 ? Math.round((correctCount / 5) / (finalElapsed / 60)) : 0
+  const speed = finalElapsed > 0 ? Math.round((Math.max(0, totalTyped - errors) / 5) / (finalElapsed / 60)) : 0
   const progress = Math.min(100, (typed.length / passage.length) * 100)
   const timeValue = mode === 'timed'
     ? `${Math.max(0, duration - Math.floor(elapsed))}`
@@ -222,7 +220,7 @@ export default function TypingPractice({ language, onBack }: Props) {
     savedRef.current = true
     saveSession({
       date: new Date().toISOString(),
-      language,
+      language: contentLanguage,
       mode,
       duration: finalElapsed,
       wpm: speed,
@@ -299,11 +297,25 @@ export default function TypingPractice({ language, onBack }: Props) {
       setRunning(true)
     }
     if (next.length >= passage.length) {
+      if (mode === 'timed') {
+        // Timed sessions should keep going instead of ending after the first short passage.
+        setTyped('')
+        if (passageIndex + 1 >= passageOrder.length) {
+          setPassageOrder(shufflePassages(passages[contentLanguage].length, passageOrder[passageIndex]))
+          setPassageIndex(0)
+        } else {
+          setPassageIndex((value) => value + 1)
+        }
+        window.requestAnimationFrame(() => inputRef.current?.focus())
+        return
+      }
+
       const seconds = startedAtRef.current === null ? 1 : Math.max(1, (Date.now() - startedAtRef.current) / 1000)
-      setFinishElapsed(mode === 'timed' ? Math.min(duration, seconds) : seconds)
-      setElapsed(mode === 'timed' ? Math.min(duration, seconds) : seconds)
+      setFinishElapsed(seconds)
+      setElapsed(seconds)
       setRunning(false)
       setCompleted(true)
+      if (soundEnabled) playCompletionSound(soundVolume)
     }
   }
 
