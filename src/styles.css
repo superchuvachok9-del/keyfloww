@@ -459,3 +459,5 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .lesson-drill-target { padding:10px; font-size:14px; }
   .lesson-drill-footer { align-items:flex-start; flex-direction:column; }
 }
+
+.lesson-drill-warning { color:#e4a34f; font-size:11px; line-height:1.4; }
