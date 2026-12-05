@@ -144,7 +144,8 @@ h1,h2,h3,p { margin-top: 0; }
 .char { position: relative; border-radius: 2px; }
 .char.correct { color: var(--text); }
 .char.incorrect { color: #ff817b; background: color-mix(in srgb,#ff817b 15%,transparent); text-decoration: underline; text-decoration-color: #ff817b; }
-.char.current { color: var(--text); }
+.char.current { color: var(--subtle); background: transparent; }
+.char.current::before { z-index: 1; pointer-events: none; }
 .char.current::before { content: ''; position: absolute; left: -1px; top: 3px; bottom: 1px; width: 2px; background: var(--accent); border-radius: 2px; animation: caret-blink 1s steps(2,start) infinite; }
 @keyframes caret-blink { to { opacity: 0; } }
 .typing-input { position: absolute; width: 1px; height: 1px; opacity: .01; left: 22px; bottom: 18px; border: 0; padding: 0; }
