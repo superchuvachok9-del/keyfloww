@@ -69,7 +69,7 @@ function sameDay(a: Date, b: Date) {
 }
 
 export default function App() {
-  const { theme, toggleTheme, language, setLanguage, practiceLanguage, setPracticeLanguage, section, setSection } = useAppStore()
+  const { theme, toggleTheme, language, setLanguage, section, setSection } = useAppStore()
   const t = content[language]
   const activeTitle = t[section]
   const [profileOpen, setProfileOpen] = useState(false)
@@ -283,7 +283,7 @@ export default function App() {
               </div>
               <div className="performance-summary"><strong>{periodAverage}</strong><span>WPM</span><small>{language === 'ru' ? 'средняя скорость за период' : 'average speed for this period'}</small></div>
               <div className={chartPeriod === 'month' ? 'performance-bars month-bars' : 'performance-bars'}>
-                {chartData.map((day, index) => <div className="performance-bar-slot" key={day.date.toISOString()} title={day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')}>
+                {chartData.map((day) => <div className="performance-bar-slot" key={day.date.toISOString()} title={day.average ? Math.round(day.average) + ' WPM · ' + day.count + ' ' + (language === 'ru' ? 'трен.' : 'sessions') : (language === 'ru' ? 'Нет тренировок' : 'No sessions')}>
                   <div className="performance-bar-track"><span style={{ height: day.height + '%' }} className={day.average ? 'has-data' : ''} /></div>
                   {chartPeriod === 'week' ? <small>{day.date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' })}</small> : null}
                 </div>)}
