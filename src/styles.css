@@ -243,3 +243,18 @@ button:not(:disabled):active { transform: translateY(1px) scale(.975); }
   .practice-metric, .result-card, .char.incorrect { animation: none !important; }
   button, .stat-card, .panel, .practice-metric, .typing-panel { transition: none !important; }
 }
+
+
+/* Practice language and sound controls */
+.practice-preferences { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:12px; }
+.preference-select,.volume-control { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:9px; }
+.preference-select > span,.volume-control > span { color:var(--subtle); font:9px 'DM Mono',monospace; letter-spacing:.6px; }
+.preference-select select,.sound-profile { border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); padding:7px 9px; font-size:10px; }
+.sound-toggle { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:10px; cursor:pointer; }
+.sound-toggle input { accent-color:var(--accent); }
+.volume-control input { width:82px; accent-color:var(--accent); }
+.sound-profile:disabled,.volume-control input:disabled { opacity:.45; }
+@media(max-width:750px) {
+  .practice-preferences { gap:8px; }
+  .volume-control { width:100%; }
+}
