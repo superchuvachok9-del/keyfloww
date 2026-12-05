@@ -107,7 +107,7 @@ export default function App() {
         </header>
 
         {section === 'practice' ? (
-          <TypingPractice language={language} />
+          <TypingPractice language={language} onBack={() => setSection('overview')} />
         ) : section === 'overview' ? (
           <motion.div className="page-content" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
             <div className="welcome-row">
