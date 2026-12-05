@@ -227,7 +227,7 @@ export default function TypingPractice({ language, onBack }: Props) {
       }
     }, 200)
     return () => window.clearInterval(timer)
-  }, [running, mode, duration])
+  }, [running, mode, duration, soundEnabled, soundVolume])
 
   useEffect(() => {
     if (!completed || savedRef.current || totalTyped === 0) return
@@ -428,8 +428,8 @@ export default function TypingPractice({ language, onBack }: Props) {
             </div>
           </div>
           <div className="mode-control" aria-label={language === 'ru' ? 'Режим тренировки' : 'Session mode'}>
-            <button className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('timed')}>{t.timed}</button>
-            <button className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('passage')}>{t.passageMode}</button>
+            <button aria-pressed={mode === 'timed'} className={mode === 'timed' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('timed')}>{t.timed}</button>
+            <button aria-pressed={mode === 'passage'} className={mode === 'passage' ? 'mode-option selected' : 'mode-option'} disabled={running || completed || stopped} onClick={() => changeMode('passage')}>{t.passageMode}</button>
           </div>
           {mode === 'timed' && <div className="duration-control">
             <span>{t.chooseTime}</span>
