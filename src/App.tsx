@@ -247,7 +247,11 @@ export default function App() {
     return Number.isFinite(age) && age >= chartDays * 86400000 && age < chartDays * 2 * 86400000
   })
   const previousPeriodAverage = previousPeriodSessions.length ? Math.round(previousPeriodSessions.reduce((sum, session) => sum + session.wpm, 0) / previousPeriodSessions.length) : 0
-  const speedChange = previousPeriodSessions.length ? periodAverage - previousPeriodAverage : null
+  const previousPeriodAccuracy = previousPeriodSessions.length ? Math.round(previousPeriodSessions.reduce((sum, session) => sum + session.accuracy, 0) / previousPeriodSessions.length) : 0
+  const metricChange = previousPeriodSessions.length
+    ? (chartMetric === 'speed' ? periodAverage - previousPeriodAverage : periodAccuracy - previousPeriodAccuracy)
+    : null
+  const metricUnit = chartMetric === 'speed' ? 'WPM' : 'pp'
   const averageAccuracy = sessions.length ? Math.round(sessions.reduce((sum, session) => sum + (Number(session.accuracy) || 0), 0) / sessions.length) : 0
   const totalPracticeSeconds = sessions.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0)
   const totalPracticeMinutes = Math.floor(totalPracticeSeconds / 60)
@@ -413,8 +417,8 @@ export default function App() {
                 <div className="performance-summary"><strong>{chartMetric === 'speed' ? periodAverage : periodAccuracy}</strong><span>{chartMetric === 'speed' ? 'WPM' : '%'}</span><small>{chartMetric === 'speed' ? (language === 'ru' ? 'средняя скорость за период' : 'average speed for this period') : (language === 'ru' ? 'средняя точность за период' : 'average accuracy for this period')}</small></div>
                 <div className="period-comparison">
                   <span>{language === 'ru' ? 'К прошлому периоду' : 'vs previous period'}</span>
-                  <strong className={speedChange === null ? '' : speedChange > 0 ? 'is-positive' : speedChange < 0 ? 'is-negative' : ''}>
-                    {speedChange === null ? '—' : `${speedChange > 0 ? '+' : ''}${speedChange} WPM`}
+                  <strong className={metricChange === null ? '' : metricChange > 0 ? 'is-positive' : metricChange < 0 ? 'is-negative' : ''}>
+                    {metricChange === null ? '—' : `${metricChange > 0 ? '+' : ''}${metricChange} ${metricUnit}`}
                   </strong>
                   <small>{previousPeriodSessions.length ? `${previousPeriodSessions.length} ${language === 'ru' ? 'трен.' : 'sessions'}` : (language === 'ru' ? 'Нет данных' : 'No data')}</small>
                 </div>
