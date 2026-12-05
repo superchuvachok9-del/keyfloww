@@ -1,0 +1,185 @@
+import { motion } from 'motion/react'
+import {
+  Activity, ArrowDownRight, ArrowRight, Award, BookOpen, Check,
+  ChevronRight, Command, Flame, Globe2, Keyboard, LayoutDashboard,
+  Moon, MoreHorizontal, Play, Settings2, Sparkles, Sun, Target,
+  TrendingUp, Trophy, Zap,
+} from 'lucide-react'
+import { useAppStore, type Section } from './store'
+
+const content = {
+  ru: {
+    nav: 'МЕНЮ', overview: 'Обзор', practice: 'Практика', learn: 'Обучение',
+    statistics: 'Статистика', achievements: 'Достижения', today: 'СЕГОДНЯ',
+    greeting: 'Каждое нажатие —', greetingAccent: 'ближе к мастерству.',
+    subtitle: 'Найди свой ритм. Остальное придёт с практикой.',
+    start: 'Начать тренировку', daily: 'Дневная цель', minutes: 'минут',
+    of: 'из', streak: 'Дней подряд', best: 'Личный рекорд',
+    speed: 'Скорость печати', accuracy: 'Точность', week: 'Эта неделя',
+    activity: 'Активность', recent: 'Последние тренировки',
+    viewAll: 'Все результаты', coming: 'Раздел готовится',
+    comingText: 'Здесь скоро появится всё необходимое для твоего прогресса.',
+    focus: 'ФОКУС ДНЯ', focusTitle: 'Точность важнее скорости',
+    focusText: 'Сначала печатай без ошибок. Скорость придёт сама.',
+    level: 'Уровень', beginner: 'Начинающий', sessions: 'тренировок',
+    words: 'слов в минуту', avg: 'Среднее за 7 дней',
+  },
+  en: {
+    nav: 'MENU', overview: 'Overview', practice: 'Practice', learn: 'Learn',
+    statistics: 'Statistics', achievements: 'Achievements', today: 'TODAY',
+    greeting: 'Every keystroke brings you', greetingAccent: 'closer to mastery.',
+    subtitle: 'Find your rhythm. The rest comes with practice.',
+    start: 'Start training', daily: 'Daily goal', minutes: 'minutes',
+    of: 'of', streak: 'Day streak', best: 'Personal best',
+    speed: 'Typing speed', accuracy: 'Accuracy', week: 'This week',
+    activity: 'Activity', recent: 'Recent sessions',
+    viewAll: 'View results', coming: 'Coming soon',
+    comingText: 'Everything you need to track your progress will be here.',
+    focus: 'DAILY FOCUS', focusTitle: 'Accuracy before speed',
+    focusText: 'Start by typing without mistakes. Speed will follow.',
+    level: 'Level', beginner: 'Beginner', sessions: 'sessions',
+    words: 'words per minute', avg: '7-day average',
+  },
+}
+
+const navItems = [
+  { id: 'overview', icon: LayoutDashboard, key: 'overview' },
+  { id: 'practice', icon: Keyboard, key: 'practice' },
+  { id: 'learn', icon: BookOpen, key: 'learn' },
+  { id: 'statistics', icon: Activity, key: 'statistics' },
+  { id: 'achievements', icon: Trophy, key: 'achievements' },
+] as const
+
+const chartBars = [28, 42, 34, 57, 46, 68, 51, 74, 59, 83, 64, 92, 70, 78, 55, 88, 67, 96, 73, 84, 62, 91, 77, 100, 68, 86, 74, 94]
+
+export default function App() {
+  const { theme, toggleTheme, language, setLanguage, section, setSection } = useAppStore()
+  const t = content[language]
+  const activeTitle = t[section]
+
+  return (
+    <div className="app-shell" data-theme={theme}>
+      <aside className="sidebar">
+        <a className="brand" href="#" onClick={() => setSection('overview')}>
+          <span className="brand-mark"><Command size={19} strokeWidth={2.5} /></span>
+          <span>keyflow<span className="brand-dot">.</span></span>
+        </a>
+
+        <div className="side-label">{t.nav}</div>
+        <nav className="navigation">
+          {navItems.map(({ id, icon: Icon, key }) => (
+            <button key={id} className={`nav-item ${section === id ? 'active' : ''}`} onClick={() => setSection(id as Section)}>
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{t[key]}</span>
+              {section === id && <span className="nav-indicator" />}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-spacer" />
+        <div className="sidebar-tip">
+          <div className="tip-icon"><Sparkles size={16} /></div>
+          <span className="tip-label">{t.focus}</span>
+          <strong>{t.focusTitle}</strong>
+          <p>{t.focusText}</p>
+        </div>
+        <button className="profile-button">
+          <div className="avatar">K</div>
+          <div className="profile-copy"><strong>Keyboarder</strong><span>{t.beginner}</span></div>
+          <MoreHorizontal size={19} className="muted-icon" />
+        </button>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="breadcrumb"><span>KEYFLOW</span><ChevronRight size={14} /><strong>{activeTitle}</strong></div>
+          <div className="top-actions">
+            <button className="icon-button language-button" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language">
+              <Globe2 size={16} /><span>{language.toUpperCase()}</span>
+            </button>
+            <button className="icon-button" onClick={toggleTheme} aria-label="Toggle theme}>
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <div className="top-avatar">K</div>
+          </div>
+        </header>
+
+        {section === 'overview' ? (
+          <motion.div className="page-content" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <div className="welcome-row">
+              <div>
+                <div className="eyebrow"><span className="status-dot" /> {t.today}</div>
+                <h1>{t.greeting}<br /><span>{t.greetingAccent}</span></h1>
+                <p className="welcome-subtitle">{t.subtitle}</p>
+              </div>
+              <div className="welcome-decoration"><div className="deco-ring ring-one" /><div className="deco-ring ring-two" /><div className="deco-core"><Keyboard size={31} /></div><span className="deco-spark spark-one">✳</span><span className="deco-spark spark-two">✦</span></div>
+            </div>
+
+            <section className="hero-card">
+              <div className="hero-copy">
+                <div className="hero-kicker"><Zap size={14} fill="currentColor" /> QUICK SESSION</div>
+                <h2>{language === 'ru' ? 'Время войти в поток.' : 'Time to get in the flow.'}</h2>
+                <p>{language === 'ru' ? 'Короткая тренировка сегодня — большой результат завтра.' : 'A short session today makes a big difference tomorrow.'}</p>
+                <button className="primary-button" onClick={() => setSection('practice')}><Play size={16} fill="currentColor" /> {t.start}<ArrowRight size={16} /></button>
+              </div>
+              <div className="hero-visual">
+                <div className="keycap keycap-a">A</div><div className="keycap keycap-s">S</div><div className="keycap keycap-d">D</div><div className="keycap keycap-f">F</div>
+                <div className="keycap keycap-j">J</div><div className="keycap keycap-k">K</div><div className="keycap keycap-l">L</div>
+                <div className="visual-glow" />
+              </div>
+            </section>
+
+            <div className="stats-grid">
+              <StatCard icon={<Target size={17} />} label={t.daily} value="8" suffix={` / 15 ${t.minutes}`} progress={53} tone="lime" />
+              <StatCard icon={<Flame size={17} />} label={t.streak} value="4" suffix={language === 'ru' ? ' дня' : ' days'} detail={language === 'ru' ? 'Так держать!' : 'Keep it up!'} tone="orange" />
+              <StatCard icon={<Award size={17} />} label={t.best} value="52" suffix=" WPM" detail={language === 'ru' ? 'На этой неделе' : 'This week'} tone="violet" />
+            </div>
+
+            <div className="lower-grid">
+              <section className="panel activity-panel">
+                <div className="panel-heading"><div><span className="section-kicker">{t.week}</span><h3>{t.activity}</h3></div><button className="subtle-button">{language === 'ru' ? 'Последние 7 дней' : 'Last 7 days'} <ChevronRight size={14} /></button></div>
+                <div className="chart-summary"><strong>+18.6%</strong><span><TrendingUp size={14} /> {language === 'ru' ? 'к прошлой неделе' : 'vs last week'}</span></div>
+                <div className="bar-chart">{chartBars.map((height, i) => <div key={i} className="bar-track"><div className={`bar ${i > 21 ? 'bar-current' : ''}`} style={{ height: `${height}%` }} /></div>)}</div>
+                <div className="chart-labels"><span>{language === 'ru' ? 'ПН' : 'MON'}</span><span>{language === 'ru' ? 'СР' : 'WED'}</span><span>{language === 'ru' ? 'ПТ' : 'FRI'}</span><span>{language === 'ru' ? 'ВС' : 'SUN'}</span></div>
+              </section>
+              <section className="panel progress-panel">
+                <div className="panel-heading"><div><span className="section-kicker">{t.level}</span><h3>{t.beginner}</h3></div><div className="level-icon"><Trophy size={18} /></div></div>
+                <div className="level-number"><strong>02</strong><span> / 10</span></div>
+                <div className="level-progress"><span /></div>
+                <p className="level-caption">{language === 'ru' ? 'Ещё немного — и новый уровень!' : 'A little more to reach the next level!'}</p>
+                <div className="progress-footer"><span><Check size={14} /> {language === 'ru' ? 'Основы освоены' : 'Basics completed'}</span><ArrowDownRight size={16} /></div>
+              </section>
+            </div>
+            <div className="footer-note"><span>KEYFLOW</span><span>MADE FOR YOUR FLOW <span className="footer-star">✳</span></span></div>
+          </motion.div>
+        ) : (
+          <motion.div className="empty-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="empty-icon"><Keyboard size={30} /></div>
+            <span className="eyebrow">KEYFLOW / {section.toUpperCase()}</span>
+            <h1>{activeTitle}</h1>
+            <p>{t.comingText}</p>
+            <button className="primary-button" onClick={() => setSection('overview')}>{language === 'ru' ? 'Вернуться к обзору' : 'Back to overview'} <ArrowRight size={16} /></button>
+          </motion.div>
+        )}
+      </main>
+    </div>
+  )
+}
+
+function StatCard({ icon, label, value, suffix, detail, progress, tone }: {
+  icon: React.ReactNode
+  label: string
+  value: string
+  suffix: string
+  detail?: string
+  progress?: number
+  tone: 'lime' | 'orange' | 'violet'
+}) {
+  return (
+    <div className="stat-card">
+      <div className="stat-top"><span className={`stat-icon ${tone}`}>{icon}</span><span className="stat-label">{label}</span><MoreHorizontal size={17} className="muted-icon" /></div>
+      <div className="stat-value">{value}<span>{suffix}</span></div>
+      {progress !== undefined ? <div className="mini-progress"><span style={{ width: `${progress}%` }} /></div> : <div className="stat-detail">{detail}</div>}
+    </div>
+  )
+}
