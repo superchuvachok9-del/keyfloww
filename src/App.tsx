@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import {
@@ -58,6 +59,8 @@ export default function App() {
   const { theme, toggleTheme, language, setLanguage, section, setSection } = useAppStore()
   const t = content[language]
   const activeTitle = t[section]
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
 
   return (
     <div className="app-shell" data-theme={theme}>
@@ -85,11 +88,12 @@ export default function App() {
           <strong>{t.focusTitle}</strong>
           <p>{t.focusText}</p>
         </div>
-        <button className="profile-button">
+        <button className="profile-button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
           <div className="avatar">K</div>
           <div className="profile-copy"><strong>Keyboarder</strong><span>{t.beginner}</span></div>
           <MoreHorizontal size={19} className="muted-icon" />
         </button>
+        {profileOpen && <div className="profile-popover"><strong>Keyboarder</strong><span>{language === 'ru' ? 'Локальный профиль' : 'Local profile'}</span><p>{language === 'ru' ? 'Прогресс тренировок сохраняется на этом устройстве.' : 'Your practice progress is saved on this device.'}</p></div>}
       </aside>
 
       <main className="main-content">
@@ -141,7 +145,7 @@ export default function App() {
 
             <div className="lower-grid">
               <section className="panel activity-panel">
-                <div className="panel-heading"><div><span className="section-kicker">{t.week}</span><h3>{t.activity}</h3></div><button className="subtle-button">{language === 'ru' ? 'Последние 7 дней' : 'Last 7 days'} <ChevronRight size={14} /></button></div>
+                <div className="panel-heading"><div><span className="section-kicker">{t.week}</span><h3>{t.activity}</h3></div><button className="subtle-button" onClick={() => setChartPeriod((period) => period === 'week' ? 'month' : 'week')}>{chartPeriod === 'week' ? (language === 'ru' ? 'Последние 7 дней' : 'Last 7 days') : (language === 'ru' ? 'Последние 30 дней' : 'Last 30 days')} <ChevronRight size={14} /></button></div>
                 <div className="chart-summary"><strong>+18.6%</strong><span><TrendingUp size={14} /> {language === 'ru' ? 'к прошлой неделе' : 'vs last week'}</span></div>
                 <div className="bar-chart">{chartBars.map((height, i) => <div key={i} className="bar-track"><div className={`bar ${i > 21 ? 'bar-current' : ''}`} style={{ height: `${height}%` }} /></div>)}</div>
                 <div className="chart-labels"><span>{language === 'ru' ? 'ПН' : 'MON'}</span><span>{language === 'ru' ? 'СР' : 'WED'}</span><span>{language === 'ru' ? 'ПТ' : 'FRI'}</span><span>{language === 'ru' ? 'ВС' : 'SUN'}</span></div>
