@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X, Play } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Crosshair, RotateCcw, Target, Trophy, Zap, Flag, Volume2, X, Play, Upload, Trash2, Music2 } from 'lucide-react'
 import { useAppStore, type Language, type SoundProfile } from './store'
-import { playCompletionSound, playKeySound } from './features/audio/audio'
+import { getActiveSoundPack, importSoundPack, loadSavedSoundPack, playCompletionSound, playTypingKeySound, removeSoundPack } from './features/audio/audio'
 
 type Props = { language: Language; onBack: () => void }
 type Duration = 15 | 30 | 60
@@ -71,7 +71,7 @@ const labels = {
     hintPassage: 'Время начнёт считаться с первого символа. Закончи текст или нажми «Завершить».',
     finishButton: 'Завершить', elapsed: 'Затрачено', characters: 'СИМВОЛЫ',
     empty: 'Результат появится здесь после тренировки.',
-    sound: 'Звук клавиатуры', stop: 'Пауза', resume: 'Продолжить', stopped: 'Тренировка на паузе', stoppedHint: 'Время остановлено. Можешь продолжить с того же места или начать заново.',
+    sound: 'Звук клавиатуры', importPack: 'Импортировать ZIP', removePack: 'Убрать пак', noPack: 'Используются встроенные звуки', packReady: 'Активный звуковой пак', importError: 'Не удалось импортировать архив', stop: 'Пауза', resume: 'Продолжить', stopped: 'Тренировка на паузе', stoppedHint: 'Время остановлено. Можешь продолжить с того же места или начать заново.',
   },
   en: {
     eyebrow: 'TYPING SESSION', title: 'Find your flow.',
@@ -86,7 +86,7 @@ const labels = {
     hintPassage: 'The clock starts with your first character. Finish the text or press “Finish”.',
     finishButton: 'Finish', elapsed: 'Elapsed', characters: 'CHARACTERS',
     empty: 'Your result will appear here after your session.',
-    sound: 'Keyboard sound', stop: 'Pause', resume: 'Resume', stopped: 'Session paused', stoppedHint: 'The timer is paused. Resume from where you left off or start over.',
+    sound: 'Keyboard sound', importPack: 'Import ZIP pack', removePack: 'Remove pack', noPack: 'Using built-in sounds', packReady: 'Active sound pack', importError: 'Could not import archive', stop: 'Pause', resume: 'Resume', stopped: 'Session paused', stoppedHint: 'The timer is paused. Resume from where you left off or start over.',
   },
 }
 
@@ -139,6 +139,10 @@ export default function TypingPractice({ language, onBack }: Props) {
   const [completed, setCompleted] = useState(false)
   const [stopped, setStopped] = useState(false)
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false)
+  const [soundPack, setSoundPack] = useState(getActiveSoundPack())
+  const [soundPackBusy, setSoundPackBusy] = useState(false)
+  const [soundPackError, setSoundPackError] = useState('')
+  const soundPackInputRef = useRef<HTMLInputElement>(null)
   const [passageOrder, setPassageOrder] = useState(() => shufflePassages(passages[practiceLanguage].length))
   const [passageIndex, setPassageIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
@@ -148,6 +152,8 @@ export default function TypingPractice({ language, onBack }: Props) {
   const startedAtRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const savedRef = useRef(false)
+  useEffect(() => { void loadSavedSoundPack().then(setSoundPack) }, [])
+
   const passage = useMemo(() => passages[contentLanguage][passageOrder[passageIndex] % passages[contentLanguage].length], [contentLanguage, passageOrder, passageIndex])
 
   const correctCount = useMemo(
@@ -283,7 +289,6 @@ export default function TypingPractice({ language, onBack }: Props) {
     while (common < typed.length && common < next.length && typed[common] === next[common]) common++
     const added = next.slice(common)
     if (added.length) {
-      if (soundEnabled) playKeySound(soundProfile, soundVolume)
       setTotalTyped((count) => count + added.length)
       setErrors((count) => count + [...added].filter((char, index) => char !== passage[common + index]).length)
     }
@@ -344,6 +349,29 @@ export default function TypingPractice({ language, onBack }: Props) {
                   <span>{language === 'ru' ? 'ГРОМКОСТЬ' : 'VOLUME'}</span>
                   <input type="range" min="0" max="1" step="0.05" value={soundVolume} onChange={(event) => setSoundVolume(Number(event.target.value))} disabled={!soundEnabled} />
                 </label>
+                <div className="sound-pack-manager">
+                  <div className="sound-pack-title"><Music2 size={13} /><span>{language === 'ru' ? 'ЗВУКОВОЙ ПАК' : 'SOUND PACK'}</span></div>
+                  {soundPack ? (
+                    <div className="sound-pack-active">
+                      <div><strong>{soundPack.name}</strong><small>{soundPack.author} · {soundPack.keys} {language === 'ru' ? 'клавиш' : 'keys'}</small></div>
+                      <button type="button" onClick={async () => { await removeSoundPack(); setSoundPack(null) }} title={t.removePack} aria-label={t.removePack}><Trash2 size={14} /></button>
+                    </div>
+                  ) : <p className="sound-pack-empty">{t.noPack}</p>}
+                  <input ref={soundPackInputRef} className="sound-pack-file" type="file" accept=".zip,application/zip" onChange={async (event) => {
+                    const file = event.target.files?.[0]
+                    if (!file) return
+                    setSoundPackBusy(true)
+                    setSoundPackError('')
+                    try { setSoundPack(await importSoundPack(file)) }
+                    catch (error) { setSoundPackError(error instanceof Error ? error.message : t.importError) }
+                    finally { setSoundPackBusy(false); event.target.value = '' }
+                  }} />
+                  <button type="button" className="sound-pack-import" disabled={soundPackBusy} onClick={() => soundPackInputRef.current?.click()}>
+                    <Upload size={13} /> {soundPackBusy ? (language === 'ru' ? 'Импорт...' : 'Importing...') : t.importPack}
+                  </button>
+                  {soundPackError && <p className="sound-pack-error">{soundPackError}</p>}
+                  <small className="sound-pack-note">{language === 'ru' ? 'Поддерживаются ZIP-паки Mechvibes с config.json и WAV.' : 'Supports Mechvibes ZIP packs with config.json and WAV.'}</small>
+                </div>
               </div>}
             </div>
           </div>
@@ -406,6 +434,9 @@ export default function TypingPractice({ language, onBack }: Props) {
           onPaste={(event) => event.preventDefault()}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && completed) reset(true)
+            if (soundEnabled && !event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1 || (soundEnabled && event.key === 'Backspace')) {
+              playTypingKeySound(event.code, soundProfile, soundVolume)
+            }
           }}
           disabled={completed || stopped}
           maxLength={passage.length}
