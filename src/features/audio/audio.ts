@@ -11,9 +11,13 @@ let activePack: LoadedPack | null = null
 
 function getAudioContext() {
   if (typeof window === 'undefined' || !window.AudioContext) return null
-  context ??= new window.AudioContext()
-  if (context.state === 'suspended') void context.resume()
-  return context
+  try {
+    context ??= new window.AudioContext()
+    if (context.state === 'suspended') void context.resume().catch(() => undefined)
+    return context
+  } catch {
+    return null
+  }
 }
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -91,6 +95,7 @@ function toInfo(pack: LoadedPack | StoredPack): SoundPackInfo {
 }
 export async function importSoundPack(file: File): Promise<SoundPackInfo> {
   if (!file.name.toLowerCase().endsWith('.zip')) throw new Error('Выбери ZIP-архив звукового пака')
+  if (file.size > 50 * 1024 * 1024) throw new Error('ZIP слишком большой (максимум 50 МБ)')
   const zip = await file.arrayBuffer()
   const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'pack-' + Date.now() + '-' + Math.random().toString(36).slice(2)
   const loaded = await decodePack(new Uint8Array(zip), id)
