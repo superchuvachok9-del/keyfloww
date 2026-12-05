@@ -121,7 +121,7 @@ function saveSession(record: SessionRecord) {
     const raw = window.localStorage.getItem('keyflow-sessions')
     const parsed: unknown = raw ? JSON.parse(raw) : []
     const previous = Array.isArray(parsed) ? parsed : []
-    window.localStorage.setItem('keyflow-sessions', JSON.stringify([record, ...previous].slice(0, 100)))
+    window.localStorage.setItem('keyflow-sessions', JSON.stringify([record, ...previous]))
     window.dispatchEvent(new Event('keyflow-session-saved'))
   } catch {
     // Storage can be disabled or full; never interrupt the completed session.
